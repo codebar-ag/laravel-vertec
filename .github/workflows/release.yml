@@ -1,10 +1,16 @@
 name: release
 
-# Manual only while the package is being built up: tagging every push to main cut a release per commit.
-# To tag on every merge again, replace workflow_dispatch with `push: branches: [main]`. BRANCH_HISTORY: last
-# then reads ONLY the pushed commit for the bump keywords, not every commit message since the last tag.
+# Runs on the push of the merge commit to main, not on the pull_request event: GitHub withholds
+# repository secrets (MY_GITHUB_TOKEN) from pull_request runs of fork PRs (merging an outside
+# contribution failed to tag with 401), and pull_request_target ends in startup_failure in this
+# org. A push always has the secrets, and the merge commit message carries the PR title, so
+# the bump keywords in the title still steer the bump (merge with --merge or keep the title in squash).
+# BRANCH_HISTORY: last reads ONLY the merge commit. The default (compare) scans every commit message
+# since the last tag, so a commit body that merely mentions the major keyword cut an unwanted major.
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - main
 jobs:
   release:
     name: Release
