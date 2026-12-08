@@ -44,43 +44,68 @@ class VertecFixture extends Fixture
 
     private function anonymise(string $body): string
     {
-        $document = new DOMDocument;
-        $document->preserveWhiteSpace = false;
+        $document = $this->load($body);
 
-        $previous = libxml_use_internal_errors(true);
-        $loaded = trim($body) !== '' && $document->loadXML($body);
-        libxml_clear_errors();
-        libxml_use_internal_errors($previous);
-
-        if (! $loaded) {
+        if ($document === null) {
             return $body;
         }
 
-        $position = 0;
-
-        foreach ((new DOMXPath($document))->query('/*/*[local-name()="Body"]/*[local-name()="QueryResponse"]/*') ?: [] as $object) {
-            if (! $object instanceof DOMElement) {
-                continue;
-            }
-
-            $position++;
+        foreach ($this->objects($document) as $index => $object) {
+            $position = $index + 1;
 
             if ($position > self::MAX_OBJECTS) {
-                $object->parentNode?->removeChild($object);
+                $object->remove();
 
                 continue;
             }
 
-            foreach ($object->childNodes as $member) {
-                if ($member instanceof DOMElement && isset(self::PLACEHOLDERS[$member->localName]) && $member->textContent !== '') {
-                    $member->textContent = sprintf(self::PLACEHOLDERS[$member->localName], $position);
-                }
-            }
+            $this->replaceTexts($object, $position);
         }
 
         $document->formatOutput = true;
         $xml = $document->saveXML($document->documentElement);
 
         return $xml === false ? $body : $xml;
+    }
+
+    private function load(string $body): ?DOMDocument
+    {
+        if (trim($body) === '') {
+            return null;
+        }
+
+        $document = new DOMDocument;
+        $document->preserveWhiteSpace = false;
+
+        $previous = libxml_use_internal_errors(true);
+        $loaded = $document->loadXML($body);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+
+        return $loaded ? $document : null;
+    }
+
+    /** @return array<int, DOMElement> */
+    private function objects(DOMDocument $document): array
+    {
+        $objects = (new DOMXPath($document))->query('/*/*[local-name()="Body"]/*[local-name()="QueryResponse"]/*') ?: [];
+
+        return array_values(array_filter(
+            iterator_to_array($objects, false),
+            fn (mixed $object): bool => $object instanceof DOMElement,
+        ));
+    }
+
+    private function replaceTexts(DOMElement $object, int $position): void
+    {
+        foreach ($object->childNodes as $member) {
+            $placeholder = self::PLACEHOLDERS[$member->localName ?? ''] ?? null;
+
+            if ($placeholder === null || $member->textContent === '') {
+                continue;
+            }
+
+            $member->textContent = sprintf($placeholder, $position);
+        }
     }
 }

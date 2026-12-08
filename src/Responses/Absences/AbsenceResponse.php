@@ -8,30 +8,18 @@ use CodebarAg\Vertec\Dto\Absences\AbsenceDto;
 use CodebarAg\Vertec\Responses\VertecResponse;
 use Saloon\Http\Response;
 
-final class AbsenceResponse extends VertecResponse
+/**
+ * @extends VertecResponse<AbsenceDto>
+ */
+final readonly class AbsenceResponse extends VertecResponse
 {
-    /** @var AbsenceDto[]|null */
-    private ?array $dto = null;
-
-    private function __construct(Response $response)
-    {
-        parent::__construct($response);
-    }
-
     public static function collectionFromResponse(Response $response): self
     {
-        $instance = new self($response);
-
-        if ($instance->successful()) {
-            $instance->dto = array_map(fn (array $absence) => AbsenceDto::fromResponse($absence), $instance->objects());
-        }
-
-        return $instance;
+        return new self($response);
     }
 
-    /** @return AbsenceDto[]|null */
-    public function dto(): ?array
+    protected function toDto(array $object): AbsenceDto
     {
-        return $this->dto;
+        return AbsenceDto::fromResponse($object);
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace CodebarAg\Vertec\Requests;
 
 use CodebarAg\Vertec\Support\Xml;
@@ -39,19 +41,22 @@ abstract class QueryRequest extends Request implements HasBody
         return Xml::envelope(
             '<Query>'
             .'<Selection>'.Xml::element('ocl', $this->ocl()).'</Selection>'
-            .'<Resultdef>'.Xml::element('member', $this->members()).$this->expressionElements().'</Resultdef>'
+            .'<Resultdef>'.$this->memberElements().$this->expressionElements().'</Resultdef>'
             .'</Query>'
         );
     }
 
+    private function memberElements(): string
+    {
+        return collect($this->members())
+            ->map(fn (string $member): string => Xml::element('member', $member))
+            ->implode('');
+    }
+
     private function expressionElements(): string
     {
-        $xml = '';
-
-        foreach ($this->expressions() as $alias => $ocl) {
-            $xml .= Xml::element('expression', ['alias' => $alias, 'ocl' => $ocl]);
-        }
-
-        return $xml;
+        return collect($this->expressions())
+            ->map(fn (string $ocl, string $alias): string => '<expression>'.Xml::element('alias', $alias).Xml::element('ocl', $ocl).'</expression>')
+            ->implode('');
     }
 }

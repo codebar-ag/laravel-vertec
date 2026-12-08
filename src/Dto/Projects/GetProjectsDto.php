@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace CodebarAg\Vertec\Dto\Projects;
 
 class GetProjectsDto
@@ -9,7 +11,7 @@ class GetProjectsDto
      * @param  string|null  $code  Only the project with exactly this code.
      */
     public function __construct(
-        public ?bool $active = null,
-        public ?string $code = null,
+        public readonly ?bool $active = null,
+        public readonly ?string $code = null,
     ) {}
 }

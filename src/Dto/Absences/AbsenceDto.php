@@ -1,75 +1,55 @@
 <?php
 
+declare(strict_types=1);
+
 namespace CodebarAg\Vertec\Dto\Absences;
 
+use Carbon\CarbonImmutable;
+use CodebarAg\Vertec\Exceptions\InvalidResponseException;
+use CodebarAg\Vertec\Support\Value;
 use Illuminate\Support\Arr;
 
 class AbsenceDto
 {
-    /** @param array<string, mixed> $values */
+    /**
+     * @param  string  $employeeId  Object id of the user the absence belongs to.
+     * @param  string|null  $typeId  Object id of the absence type; null when the absence has none.
+     * @param  CarbonImmutable  $from  First day of the absence.
+     * @param  CarbonImmutable|null  $to  Last day of the absence; null when it is a single day.
+     * @param  int|null  $minutes  Minutes of an hourly absence; null when it covers whole days.
+     * @param  array<string, mixed>  $values
+     */
     public function __construct(
-        public string $id,
-        public ?string $employeeId,
-        public ?string $typeId,
-        public ?string $typeCode,
-        public ?string $typeName,
-        public ?string $from,
-        public ?string $to,
-        public ?int $minutes,
-        public ?bool $active,
-        public array $values,
+        public readonly string $id,
+        public readonly string $employeeId,
+        public readonly ?string $typeId,
+        public readonly ?string $typeCode,
+        public readonly ?string $typeName,
+        public readonly CarbonImmutable $from,
+        public readonly ?CarbonImmutable $to,
+        public readonly ?int $minutes,
+        public readonly bool $active,
+        public readonly array $values,
     ) {}
 
-    /** @param array<string, mixed> $data */
+    /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws InvalidResponseException
+     */
     public static function fromResponse(array $data): self
     {
-        $id = Arr::get($data, 'objid', '');
-        $minutes = Arr::get($data, 'minutenAbwesend');
-
         return new self(
-            id: is_string($id) ? $id : '',
-            // Vertec answers with the English member names ("user", "typelink"), whatever name was asked for.
-            employeeId: self::reference($data, ['user', 'bearbeiter']),
-            typeId: self::reference($data, ['typelink', 'typLink']),
-            typeCode: self::text($data, 'typeCode'),
-            typeName: self::text($data, 'typeName'),
-            from: self::text($data, 'datum'),
-            to: self::text($data, 'bisDatum'),
-            minutes: is_numeric($minutes) ? (int) $minutes : null,
-            active: match (Arr::get($data, 'aktiv')) {
-                '1', 'Y' => true,
-                '0', 'N' => false,
-                default => null,
-            },
+            id: Value::string($data, 'objid'),
+            employeeId: Value::reference($data, ['user', 'bearbeiter']),
+            typeId: Value::nullableReference($data, ['typelink', 'typLink']),
+            typeCode: Value::nullableString($data, 'typeCode'),
+            typeName: Value::nullableString($data, 'typeName'),
+            from: Value::date($data, 'datum'),
+            to: Value::nullableDate($data, 'bisDatum'),
+            minutes: Value::nullableInt($data, 'minutenAbwesend'),
+            active: Value::bool($data, 'aktiv'),
             values: Arr::except($data, 'objid'),
         );
-    }
-
-    /** @param array<string, mixed> $data */
-    private static function text(array $data, string $key): ?string
-    {
-        $value = Arr::get($data, $key);
-
-        return is_string($value) && $value !== '' ? $value : null;
-    }
-
-    /**
-     * The object id a link member points to.
-     *
-     * @param  array<string, mixed>  $data
-     * @param  array<int, string>  $keys
-     */
-    private static function reference(array $data, array $keys): ?string
-    {
-        foreach ($keys as $key) {
-            $link = Arr::get($data, $key);
-            $id = is_array($link) ? (Arr::get($link, 'objref') ?? Arr::get($link, 'objlist.objref')) : $link;
-
-            if (is_string($id) && $id !== '') {
-                return $id;
-            }
-        }
-
-        return null;
     }
 }

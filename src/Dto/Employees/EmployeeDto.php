@@ -1,30 +1,34 @@
 <?php
 
+declare(strict_types=1);
+
 namespace CodebarAg\Vertec\Dto\Employees;
 
+use CodebarAg\Vertec\Exceptions\InvalidResponseException;
+use CodebarAg\Vertec\Support\Value;
 use Illuminate\Support\Arr;
 
 class EmployeeDto
 {
     /** @param array<string, mixed> $values */
     public function __construct(
-        public string $id,
-        public ?string $name,
-        public ?string $abbreviation,
-        public array $values,
+        public readonly string $id,
+        public readonly ?string $name,
+        public readonly ?string $abbreviation,
+        public readonly array $values,
     ) {}
 
-    /** @param array<string, mixed> $data */
+    /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws InvalidResponseException
+     */
     public static function fromResponse(array $data): self
     {
-        $id = Arr::get($data, 'objid', '');
-        $name = Arr::get($data, 'name');
-        $abbreviation = Arr::get($data, 'kuerzel');
-
         return new self(
-            id: is_string($id) ? $id : '',
-            name: is_string($name) ? $name : null,
-            abbreviation: is_string($abbreviation) ? $abbreviation : null,
+            id: Value::string($data, 'objid'),
+            name: Value::nullableString($data, 'name'),
+            abbreviation: Value::nullableString($data, 'kuerzel'),
             values: Arr::except($data, 'objid'),
         );
     }

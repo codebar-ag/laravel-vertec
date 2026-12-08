@@ -20,6 +20,7 @@ it('collectionFromResponse returns an array of EmployeeDto on success', function
         ->and($response->dto()[0])->toBeInstanceOf(EmployeeDto::class)
         ->and($response->dto()[0]->id)->toBe('542')
         ->and($response->dto()[0]->name)->toBe('Employee 1')
+        ->and($response->dto()[0]->abbreviation)->toBeNull()
         ->and($response->dto()[1]->abbreviation)->toBe('E2');
 });
 

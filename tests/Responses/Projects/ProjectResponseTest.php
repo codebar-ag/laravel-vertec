@@ -26,6 +26,7 @@ it('collectionFromResponse returns an array of ProjectDto on success', function 
         ->and($response->dto()[0]->id)->toBe('1966')
         ->and($response->dto()[0]->active)->toBeTrue()
         ->and($response->dto()[1]->code)->toBe('PROJECT-2')
+        ->and($response->dto()[1]->description)->toBeNull()
         ->and($response->error())->toBeNull();
 });
 

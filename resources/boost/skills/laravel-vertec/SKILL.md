@@ -40,7 +40,7 @@ if ($response->successful()) {
 }
 ```
 
-`AbsenceDto::$employeeId` matches `EmployeeDto::$id`. `from` and `to` are `YYYY-MM-DD` strings; `to` is `null` for a single day. `minutes` is `null` for an absence that covers whole days. `typeCode` (for example `VAC`) is language independent, `typeName` is not.
+`AbsenceDto::$employeeId` matches `EmployeeDto::$id`. `id`, `employeeId`, `from` and `active` are never `null`; `from` and `to` are `CarbonImmutable`, `to` is `null` for a single day. A member that Vertec may leave empty is `null`, never an empty string. `minutes` is `null` for an absence that covers whole days. `typeCode` (for example `VAC`) is language independent, `typeName` is not.
 
 `values` holds every returned member as the string Vertec returned.
 

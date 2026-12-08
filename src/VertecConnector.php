@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace CodebarAg\Vertec;
 
 use CodebarAg\Vertec\Dto\Absences\GetAbsencesDto;
@@ -33,21 +35,21 @@ class VertecConnector extends Connector
     public function getAbsences(?GetAbsencesDto $filter = null): AbsenceResponse
     {
         return AbsenceResponse::collectionFromResponse(
-            $this->send(new GetAbsencesRequest($filter))
+            $this->send(new GetAbsencesRequest($filter ?? new GetAbsencesDto))
         );
     }
 
     public function getEmployees(?GetEmployeesDto $filter = null): EmployeeResponse
     {
         return EmployeeResponse::collectionFromResponse(
-            $this->send(new GetEmployeesRequest($filter))
+            $this->send(new GetEmployeesRequest($filter ?? new GetEmployeesDto))
         );
     }
 
     public function getProjects(?GetProjectsDto $filter = null): ProjectResponse
     {
         return ProjectResponse::collectionFromResponse(
-            $this->send(new GetProjectsRequest($filter))
+            $this->send(new GetProjectsRequest($filter ?? new GetProjectsDto))
         );
     }
 }

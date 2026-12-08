@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace CodebarAg\Vertec;
 
 use Spatie\LaravelPackageTools\Package;
@@ -12,12 +14,5 @@ class VertecServiceProvider extends PackageServiceProvider
         $package
             ->name('laravel-vertec')
             ->hasConfigFile('vertec');
-    }
-
-    public function registeringPackage(): void
-    {
-        $this->app->bind(VertecConnector::class, function () {
-            return new VertecConnector;
-        });
     }
 }

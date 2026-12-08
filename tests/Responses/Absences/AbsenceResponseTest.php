@@ -28,8 +28,8 @@ it('collectionFromResponse returns an array of AbsenceDto on success', function 
         ->and($response->dto()[0]->typeId)->toBe('218')
         ->and($response->dto()[0]->typeCode)->toBe('VAC')
         ->and($response->dto()[0]->typeName)->toBe('Ferien')
-        ->and($response->dto()[0]->from)->toBe('2026-11-05')
-        ->and($response->dto()[0]->to)->toBe('2026-11-11')
+        ->and($response->dto()[0]->from->toDateString())->toBe('2026-11-05')
+        ->and($response->dto()[0]->to?->toDateString())->toBe('2026-11-11')
         ->and($response->dto()[0]->minutes)->toBeNull()
         ->and($response->dto()[0]->active)->toBeTrue()
         ->and($response->error())->toBeNull();
@@ -38,7 +38,7 @@ it('collectionFromResponse returns an array of AbsenceDto on success', function 
 it('leaves the end date and the type empty when Vertec has none', function () {
     $absence = absenceResponse(new VertecFixture('Absences/get-absences'))->dto()[2];
 
-    expect($absence->from)->toBe('2027-02-23')
+    expect($absence->from->toDateString())->toBe('2027-02-23')
         ->and($absence->to)->toBeNull()
         ->and($absence->typeId)->toBeNull()
         ->and($absence->typeCode)->toBeNull()

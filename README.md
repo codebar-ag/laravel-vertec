@@ -88,7 +88,9 @@ if ($response->successful()) {
 }
 ```
 
-A request has failed when the HTTP status is not successful or when Vertec answers with a fault, which it does with HTTP status 200. `dto()` is then `null` and `error()` holds the message of Vertec. Text members that are empty in Vertec are returned as an empty string.
+A request has failed when the HTTP status is not successful or when Vertec answers with a fault, which it does with HTTP status 200. `dto()` is then `null` and `error()` holds the message of Vertec. A member that Vertec may leave empty is `null` in the DTO.
+
+The DTOs are typed after the Vertec class model: what every object has (the object id, and for an absence its user, first day and active flag) is never `null`. Should Vertec return an object without such a value, mapping it throws an `InvalidResponseException`.
 
 ### Employees
 
@@ -109,14 +111,14 @@ $response = Vertec::getAbsences();
 $absences = $response->dto(); // AbsenceDto[]
 
 $absences[0]->id;         // Vertec object id
-$absences[0]->employeeId; // object id of the employee, matches EmployeeDto::$id
+$absences[0]->employeeId; // object id of the user the absence belongs to, matches EmployeeDto::$id
 $absences[0]->typeId;     // object id of the absence type; null when the absence has none
 $absences[0]->typeCode;   // code of the absence type, for example "VAC"
 $absences[0]->typeName;   // name of the absence type in the language of the API user, for example "Ferien"
-$absences[0]->from;       // first day, "YYYY-MM-DD"
-$absences[0]->to;         // last day, "YYYY-MM-DD"; null when the absence is a single day
+$absences[0]->from;       // first day, CarbonImmutable
+$absences[0]->to;         // last day, CarbonImmutable; null when the absence is a single day
 $absences[0]->minutes;    // minutes of an hourly absence; null when the absence covers whole days
-$absences[0]->active;     // inactive absences do not count in Vertec
+$absences[0]->active;     // bool; inactive absences do not count in Vertec
 $absences[0]->values;     // every returned member, as returned by Vertec
 ```
 
@@ -129,7 +131,7 @@ $projects = $response->dto(); // ProjectDto[]
 $projects[0]->id;          // Vertec object id
 $projects[0]->code;
 $projects[0]->description; // Vertec member "betreffend"
-$projects[0]->active;      // Vertec member "aktiv"
+$projects[0]->active;      // Vertec member "aktiv"; null when it is not set
 $projects[0]->values;      // every returned member, as returned by Vertec
 ```
 

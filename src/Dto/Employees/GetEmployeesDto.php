@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace CodebarAg\Vertec\Dto\Employees;
 
 class GetEmployeesDto
@@ -8,6 +10,6 @@ class GetEmployeesDto
      * @param  bool|null  $active  Only active (true) or only inactive (false) employees.
      */
     public function __construct(
-        public ?bool $active = null,
+        public readonly ?bool $active = null,
     ) {}
 }

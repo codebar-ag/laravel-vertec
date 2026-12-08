@@ -19,6 +19,7 @@
     ],
     "require": {
         "php": "^8.5",
+        "codebar-ag/coding-guidelines": "^1.2",
         "illuminate/contracts": "^13.0",
         "saloonphp/cache-plugin": "^3.1",
         "saloonphp/laravel-plugin": "^4.0|^5.0",

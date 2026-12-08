@@ -31,7 +31,7 @@ function filteredAbsenceIds(GetAbsencesDto $filter, Closure $matches): array
 }
 
 it('filters absences by employee', function () {
-    $employeeIds = collect(Vertec::getAbsences()->dto())->pluck('employeeId')->filter()->unique();
+    $employeeIds = collect(Vertec::getAbsences()->dto())->pluck('employeeId')->unique();
 
     expect($employeeIds)->not->toBeEmpty();
 
@@ -48,7 +48,7 @@ it('filters absences by employee', function () {
 it('filters absences by the period they overlap', function (string $from, string $to) {
     [$filtered, $expected] = filteredAbsenceIds(
         new GetAbsencesDto(from: new DateTimeImmutable($from), to: new DateTimeImmutable($to)),
-        fn ($absence) => $absence->from <= $to && ($absence->to ?? $absence->from) >= $from,
+        fn ($absence) => $absence->from->toDateString() <= $to && ($absence->to ?? $absence->from)->toDateString() >= $from,
     );
 
     expect($filtered)->toBe($expected);

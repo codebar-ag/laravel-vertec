@@ -7,13 +7,32 @@ namespace CodebarAg\Vertec\Responses;
 use Saloon\Http\Response;
 use SimpleXMLElement;
 
-abstract class VertecResponse
+/**
+ * @template TDto of object
+ */
+abstract readonly class VertecResponse
 {
     private ?SimpleXMLElement $message;
 
-    protected function __construct(protected readonly Response $response)
+    /** @var array<int, TDto>|null */
+    private ?array $dto;
+
+    final protected function __construct(private Response $response)
     {
         $this->message = $this->parse($response->body());
+        $this->dto = $this->successful() ? array_map($this->toDto(...), $this->objects()) : null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $object
+     * @return TDto
+     */
+    abstract protected function toDto(array $object): object;
+
+    /** @return array<int, TDto>|null */
+    public function dto(): ?array
+    {
+        return $this->dto;
     }
 
     public function successful(): bool
@@ -43,19 +62,16 @@ abstract class VertecResponse
             return $this->response->body();
         }
 
-        $text = [];
-
-        foreach ($this->message->xpath('.//text()') ?: [] as $node) {
-            $text[] = trim((string) $node);
-        }
-
-        return implode(' ', array_filter($text, fn (string $part) => $part !== ''));
+        return collect($this->message->xpath('.//text()') ?: [])
+            ->map(fn (SimpleXMLElement $node): string => trim((string) $node))
+            ->reject(fn (string $text): bool => $text === '')
+            ->implode(' ');
     }
 
     /** @return array<int, array<string, mixed>> */
-    protected function objects(): array
+    private function objects(): array
     {
-        if (! $this->successful() || $this->message === null) {
+        if ($this->message === null) {
             return [];
         }
 
@@ -103,10 +119,8 @@ abstract class VertecResponse
             return null;
         }
 
-        foreach ($envelope->xpath('/*/*[local-name()="Body"]/*') ?: [] as $message) {
-            return $message;
-        }
+        $messages = $envelope->xpath('/*/*[local-name()="Body"]/*') ?: [];
 
-        return null;
+        return $messages[0] ?? null;
     }
 }

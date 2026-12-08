@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace CodebarAg\Vertec\Requests\Projects;
 
 use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
@@ -8,21 +10,14 @@ use CodebarAg\Vertec\Support\Ocl;
 
 class GetProjectsRequest extends QueryRequest
 {
-    public function __construct(protected ?GetProjectsDto $filter = null) {}
+    public function __construct(protected readonly GetProjectsDto $filter = new GetProjectsDto) {}
 
     protected function ocl(): string
     {
-        $conditions = [];
-
-        if ($this->filter?->active !== null) {
-            $conditions[] = $this->filter->active ? 'aktiv' : 'not aktiv';
-        }
-
-        if ($this->filter?->code !== null) {
-            $conditions[] = 'code = '.Ocl::string($this->filter->code);
-        }
-
-        return Ocl::select('projekt', $conditions);
+        return Ocl::select('projekt', [
+            Ocl::whereFlag('aktiv', $this->filter->active),
+            Ocl::whereString('code', $this->filter->code),
+        ]);
     }
 
     /** @return array<int, string> */

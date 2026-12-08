@@ -1,6 +1,7 @@
 <?php
 
 use CodebarAg\Vertec\Dto\Projects\ProjectDto;
+use CodebarAg\Vertec\Exceptions\InvalidResponseException;
 
 it('maps all fields from response', function () {
     $dto = ProjectDto::fromResponse([
@@ -27,10 +28,17 @@ it('maps the active flag', function (?string $aktiv, ?bool $expected) {
     [null, null],
 ]);
 
-it('sets optional fields to null when absent', function () {
-    $dto = ProjectDto::fromResponse(['objid' => '1195']);
+it('requires the object id', function () {
+    ProjectDto::fromResponse(['code' => 'A']);
+})->throws(InvalidResponseException::class, 'objid');
+
+it('sets the members Vertec may leave empty to null', function (array $data) {
+    $dto = ProjectDto::fromResponse($data);
 
     expect($dto->code)->toBeNull()
         ->and($dto->description)->toBeNull()
         ->and($dto->active)->toBeNull();
-});
+})->with([
+    'absent' => [['objid' => '1195']],
+    'empty' => [['objid' => '1195', 'code' => '', 'betreffend' => '', 'aktiv' => '']],
+]);
