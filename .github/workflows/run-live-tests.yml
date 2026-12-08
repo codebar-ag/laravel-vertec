@@ -1,12 +1,7 @@
 name: Live API Tests
 
+# Manual only until the first live tests exist: `--group=live` fails on an empty test suite.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'tests/Live/**'
-      - 'src/**'
-      - '.github/workflows/run-live-tests.yml'
   workflow_dispatch:
 
 concurrency:
@@ -36,6 +31,6 @@ jobs:
 
       - name: Execute live tests
         env:
-          MIRO_ACCESS_TOKEN: ${{ secrets.MIRO_ACCESS_TOKEN }}
-          MIRO_TEAM_ID: ${{ secrets.MIRO_TEAM_ID }}
+          VERTEC_URL: ${{ secrets.VERTEC_URL }}
+          VERTEC_API_TOKEN: ${{ secrets.VERTEC_API_TOKEN }}
         run: vendor/bin/pest --ci --group=live

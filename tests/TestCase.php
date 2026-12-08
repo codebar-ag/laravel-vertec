@@ -1,8 +1,8 @@
 <?php
 
-namespace CodebarAg\Miro\Tests;
+namespace CodebarAg\Vertec\Tests;
 
-use CodebarAg\Miro\MiroServiceProvider;
+use CodebarAg\Vertec\VertecServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
 use Saloon\Config;
 
@@ -18,12 +18,13 @@ class TestCase extends Orchestra
     protected function getPackageProviders($app): array
     {
         return [
-            MiroServiceProvider::class,
+            VertecServiceProvider::class,
         ];
     }
 
     public function getEnvironmentSetUp($app): void
     {
-        $app['config']->set('miro.access_token', 'fake-token');
+        $app['config']->set('vertec.url', 'https://vertec.test');
+        $app['config']->set('vertec.api_token', 'fake-token');
     }
 }

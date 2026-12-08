@@ -34,3 +34,6 @@ psalm.xml
 testbench.yaml
 /docs
 /coverage
+
+# IDE
+/.openidea

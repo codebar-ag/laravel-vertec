@@ -16,7 +16,7 @@
     backupStaticProperties="false"
 >
     <testsuites>
-        <testsuite name="Laravel Miro Test Suite">
+        <testsuite name="Laravel Vertec Test Suite">
             <directory>tests</directory>
         </testsuite>
     </testsuites>

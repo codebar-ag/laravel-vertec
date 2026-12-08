@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace CodebarAg\Miro\Support;
+namespace CodebarAg\Vertec\Support;
 
 /**
  * Escapes identifiers before they are placed into a request path, so that an
  * id can never break out of its own path segment (for example by containing
  * a slash, a query string or a dot segment) and reach a different endpoint.
  *
- * Characters that are valid in Miro ids (letters, digits, "=", "-", "_")
+ * Letters, digits and other characters that cannot leave a path segment
  * are left untouched, so regular ids produce exactly the same path as before.
  *
  * @internal

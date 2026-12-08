@@ -1,17 +1,14 @@
 <?php
 
-namespace CodebarAg\Miro\Tests\Live;
+namespace CodebarAg\Vertec\Tests\Live;
 
-use CodebarAg\Miro\MiroConnector;
-use CodebarAg\Miro\MiroServiceProvider;
+use CodebarAg\Vertec\VertecServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
 use Saloon\Config;
 use Saloon\Http\Faking\MockClient;
 
 class TestCase extends Orchestra
 {
-    private ?string $resolvedTeamId = null;
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -23,43 +20,14 @@ class TestCase extends Orchestra
     protected function getPackageProviders($app): array
     {
         return [
-            MiroServiceProvider::class,
+            VertecServiceProvider::class,
         ];
     }
 
     public function getEnvironmentSetUp($app): void
     {
-        $token = $this->resolveToken();
-
-        $app['config']->set('miro.access_token', $token);
-    }
-
-    public function teamId(): ?string
-    {
-        if ($this->resolvedTeamId !== null) {
-            return $this->resolvedTeamId;
-        }
-
-        $teamId = $this->resolveEnvValue('MIRO_TEAM_ID');
-        if ($teamId !== '') {
-            $this->resolvedTeamId = $teamId;
-
-            return $this->resolvedTeamId;
-        }
-
-        $boards = app(MiroConnector::class)->getBoards()->dto();
-        if (is_array($boards) && count($boards) > 0 && $boards[0]->teamId !== null) {
-            $this->resolvedTeamId = $boards[0]->teamId;
-
-            return $this->resolvedTeamId;
-        }
-
-        return null;
-    }
-
-    private function resolveToken(): string
-    {
-        return $this->resolveEnvValue('MIRO_ACCESS_TOKEN');
+        $app['config']->set('vertec.url', $this->resolveEnvValue('VERTEC_URL'));
+        $app['config']->set('vertec.api_token', $this->resolveEnvValue('VERTEC_API_TOKEN'));
     }
 
     private function resolveEnvValue(string $key): string

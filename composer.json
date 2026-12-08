@@ -1,13 +1,13 @@
 {
-    "name": "codebar-ag/laravel-miro",
-    "description": "A simple way to interact with the Miro API in Laravel",
+    "name": "codebar-ag/laravel-vertec",
+    "description": "A simple way to interact with the Vertec API in Laravel",
     "keywords": [
         "codebar-ag",
-        "laravel-miro",
-        "miro",
+        "laravel-vertec",
+        "vertec",
         "laravel"
     ],
-    "homepage": "https://github.com/codebar-ag/laravel-miro",
+    "homepage": "https://github.com/codebar-ag/laravel-vertec",
     "license": "MIT",
     "authors": [
         {
@@ -36,12 +36,12 @@
     },
     "autoload": {
         "psr-4": {
-            "CodebarAg\\Miro\\": "src"
+            "CodebarAg\\Vertec\\": "src"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "CodebarAg\\Miro\\Tests\\": "tests"
+            "CodebarAg\\Vertec\\Tests\\": "tests"
         }
     },
     "scripts": {
@@ -61,10 +61,10 @@
     "extra": {
         "laravel": {
             "providers": [
-                "CodebarAg\\Miro\\MiroServiceProvider"
+                "CodebarAg\\Vertec\\VertecServiceProvider"
             ],
             "aliases": {
-                "Miro": "CodebarAg\\Miro\\Facades\\Miro"
+                "Vertec": "CodebarAg\\Vertec\\Facades\\Vertec"
             }
         }
     },
