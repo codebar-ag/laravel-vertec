@@ -20,6 +20,7 @@ This package was developed to give you a quick start to the Vertec API.
   - [Employees](#employees)
   - [Absences](#absences)
   - [Projects](#projects)
+  - [Filtering](#filtering)
 - [Testing](#-testing)
 - [Changelog](#-changelog)
 - [Contributing](#️-contributing)
@@ -87,6 +88,8 @@ if ($response->successful()) {
 }
 ```
 
+A request has failed when the HTTP status is not successful or when Vertec answers with a fault, which it does with HTTP status 200. `dto()` is then `null` and `error()` holds the message of Vertec. Text members that are empty in Vertec are returned as an empty string.
+
 ### Employees
 
 ```php
@@ -129,6 +132,38 @@ $projects[0]->description; // Vertec member "betreffend"
 $projects[0]->active;      // Vertec member "aktiv"
 $projects[0]->values;      // every returned member, as returned by Vertec
 ```
+
+### Filtering
+
+Without an argument a method returns everything the API user may see. Pass a filter DTO to restrict the result; Vertec applies the filter, so only the matching objects are transferred. Every property is optional, and several properties are combined with "and".
+
+```php
+use CodebarAg\Vertec\Dto\Absences\GetAbsencesDto;
+use CodebarAg\Vertec\Dto\Employees\GetEmployeesDto;
+use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
+
+// Vacation of one employee that touches the current month
+$response = Vertec::getAbsences(new GetAbsencesDto(
+    employeeId: '1958',                  // Vertec object id of the employee
+    from: now()->startOfMonth(),         // absences that end on or after this day
+    to: now()->endOfMonth(),             // absences that start on or before this day
+    typeCode: 'VAC',                     // code of the absence type
+    active: true,                        // true: only active, false: only inactive
+));
+
+$response = Vertec::getProjects(new GetProjectsDto(
+    active: true,                        // true: only active, false: only inactive
+    code: 'RND-001',                     // the project with exactly this code
+));
+
+$response = Vertec::getEmployees(new GetEmployeesDto(
+    active: true,                        // true: only active, false: only inactive
+));
+```
+
+`from` and `to` take any `DateTimeInterface` (Carbon included); only the day is used. An absence matches when it overlaps the period, so an absence from 28 November to 3 December is found with `from` 1 December.
+
+The filter values are checked before they are sent: an object id must consist of digits, and a text must not contain a single quote. Otherwise an `InvalidArgumentException` is thrown.
 
 ## 🧪 Testing
 

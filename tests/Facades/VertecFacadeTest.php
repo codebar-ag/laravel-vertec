@@ -1,5 +1,6 @@
 <?php
 
+use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
 use CodebarAg\Vertec\Facades\Vertec;
 use CodebarAg\Vertec\Requests\Absences\GetAbsencesRequest;
 use CodebarAg\Vertec\Requests\Employees\GetEmployeesRequest;
@@ -47,4 +48,12 @@ it('getAbsences proxies to connector and returns AbsenceResponse', function () {
         ->and($response->dto()[0]->employeeId)->toBe('1958');
 
     Saloon::assertSent(fn (Request $request) => str_contains((string) $request->body(), '<ocl>abwesenheit</ocl>'));
+});
+
+it('passes the filter on to the request', function () {
+    Saloon::fake([GetProjectsRequest::class => new VertecFixture('Projects/get-projects')]);
+
+    Vertec::getProjects(new GetProjectsDto(active: true));
+
+    Saloon::assertSent(fn (Request $request) => str_contains((string) $request->body(), '<ocl>projekt-&gt;select((aktiv))</ocl>'));
 });

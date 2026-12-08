@@ -1,5 +1,6 @@
 <?php
 
+use CodebarAg\Vertec\Dto\Employees\GetEmployeesDto;
 use CodebarAg\Vertec\Requests\Employees\GetEmployeesRequest;
 use CodebarAg\Vertec\Tests\Support\VertecFixture;
 use CodebarAg\Vertec\VertecConnector;
@@ -36,3 +37,12 @@ it('can perform the request', function () {
     expect($response->status())->toBe(200)
         ->and($response->body())->toContain('<QueryResponse>');
 });
+
+it('filters the employees', function (GetEmployeesDto $filter, string $ocl) {
+    expect((string) (new GetEmployeesRequest($filter))->body())
+        ->toContain('<Selection><ocl>'.htmlspecialchars($ocl, ENT_XML1 | ENT_QUOTES).'</ocl></Selection>');
+})->with([
+    'no filter' => [fn () => new GetEmployeesDto, 'projektbearbeiter'],
+    'active' => [fn () => new GetEmployeesDto(active: true), 'projektbearbeiter->select((aktiv))'],
+    'inactive' => [fn () => new GetEmployeesDto(active: false), 'projektbearbeiter->select((not aktiv))'],
+]);

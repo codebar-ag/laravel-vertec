@@ -2,6 +2,9 @@
 
 namespace CodebarAg\Vertec;
 
+use CodebarAg\Vertec\Dto\Absences\GetAbsencesDto;
+use CodebarAg\Vertec\Dto\Employees\GetEmployeesDto;
+use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
 use CodebarAg\Vertec\Requests\Absences\GetAbsencesRequest;
 use CodebarAg\Vertec\Requests\Employees\GetEmployeesRequest;
 use CodebarAg\Vertec\Requests\Projects\GetProjectsRequest;
@@ -27,24 +30,24 @@ class VertecConnector extends Connector
         return new TokenAuthenticator(is_string($token) ? $token : '');
     }
 
-    public function getAbsences(): AbsenceResponse
+    public function getAbsences(?GetAbsencesDto $filter = null): AbsenceResponse
     {
         return AbsenceResponse::collectionFromResponse(
-            $this->send(new GetAbsencesRequest)
+            $this->send(new GetAbsencesRequest($filter))
         );
     }
 
-    public function getEmployees(): EmployeeResponse
+    public function getEmployees(?GetEmployeesDto $filter = null): EmployeeResponse
     {
         return EmployeeResponse::collectionFromResponse(
-            $this->send(new GetEmployeesRequest)
+            $this->send(new GetEmployeesRequest($filter))
         );
     }
 
-    public function getProjects(): ProjectResponse
+    public function getProjects(?GetProjectsDto $filter = null): ProjectResponse
     {
         return ProjectResponse::collectionFromResponse(
-            $this->send(new GetProjectsRequest)
+            $this->send(new GetProjectsRequest($filter))
         );
     }
 }

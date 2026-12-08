@@ -42,4 +42,20 @@ if ($response->successful()) {
 
 `AbsenceDto::$employeeId` matches `EmployeeDto::$id`. `from` and `to` are `YYYY-MM-DD` strings; `to` is `null` for a single day. `minutes` is `null` for an absence that covers whole days. `typeCode` (for example `VAC`) is language independent, `typeName` is not.
 
-`values` holds every returned member as the string Vertec returned. The methods take no filter: they return everything the API user may see.
+`values` holds every returned member as the string Vertec returned.
+
+## Filtering
+
+Without an argument the methods return everything the API user may see. Pass a filter DTO to let Vertec restrict the result; all properties are optional and combined with "and".
+
+```php
+use CodebarAg\Vertec\Dto\Absences\GetAbsencesDto;
+use CodebarAg\Vertec\Dto\Employees\GetEmployeesDto;
+use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
+
+Vertec::getAbsences(new GetAbsencesDto(employeeId: '1958', from: $firstDay, to: $lastDay, typeCode: 'VAC', active: true));
+Vertec::getProjects(new GetProjectsDto(active: true, code: 'RND-001'));
+Vertec::getEmployees(new GetEmployeesDto(active: true));
+```
+
+`from` / `to` are `DateTimeInterface` and select absences that overlap the period. An object id that is not a number or a text with a single quote throws an `InvalidArgumentException`.

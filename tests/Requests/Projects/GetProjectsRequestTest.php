@@ -1,5 +1,6 @@
 <?php
 
+use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
 use CodebarAg\Vertec\Requests\Projects\GetProjectsRequest;
 use CodebarAg\Vertec\Tests\Support\VertecFixture;
 use CodebarAg\Vertec\VertecConnector;
@@ -36,3 +37,13 @@ it('can perform the request', function () {
     expect($response->status())->toBe(200)
         ->and($response->body())->toContain('<QueryResponse>');
 });
+
+it('filters the projects', function (GetProjectsDto $filter, string $ocl) {
+    expect((string) (new GetProjectsRequest($filter))->body())
+        ->toContain('<Selection><ocl>'.htmlspecialchars($ocl, ENT_XML1 | ENT_QUOTES).'</ocl></Selection>');
+})->with([
+    'no filter' => [fn () => new GetProjectsDto, 'projekt'],
+    'active' => [fn () => new GetProjectsDto(active: true), 'projekt->select((aktiv))'],
+    'inactive' => [fn () => new GetProjectsDto(active: false), 'projekt->select((not aktiv))'],
+    'code' => [fn () => new GetProjectsDto(code: 'RND-001'), "projekt->select((code = 'RND-001'))"],
+]);
