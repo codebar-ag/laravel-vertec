@@ -8,6 +8,6 @@ uses(TestCase::class)
     ->afterEach(function () {
         Saloon::fake([]);
     })
-    ->in('Core', 'Facades', 'Support');
+    ->in('Core', 'Dto', 'Facades', 'Requests', 'Responses');
 
 uses(LiveTestCase::class)->in('Live');

@@ -1,0 +1,8 @@
+{
+    "statusCode": 200,
+    "headers": {
+        "Content-Type": "text/xml"
+    },
+    "data": "<Envelope><Body><QueryResponse><Projektbearbeiter><objid>1206</objid><name>Christoph Keller</name><kuerzel>CKE</kuerzel></Projektbearbeiter><Projektbearbeiter><objid>300</objid><name>Judith Feller</name><kuerzel>JFE</kuerzel></Projektbearbeiter></QueryResponse></Body></Envelope>",
+    "context": []
+}

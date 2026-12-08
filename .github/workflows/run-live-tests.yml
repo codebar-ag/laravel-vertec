@@ -1,6 +1,6 @@
 name: Live API Tests
 
-# Manual only until the first live tests exist: `--group=live` fails on an empty test suite.
+# Manual only: the live tests need the VERTEC_URL and VERTEC_API_TOKEN secrets of a real Vertec instance.
 on:
   workflow_dispatch:
 

@@ -1,0 +1,8 @@
+{
+    "statusCode": 200,
+    "headers": {
+        "Content-Type": "text/xml"
+    },
+    "data": "<Envelope><Body><QueryResponse><Abwesenheit><objid>4711</objid><bearbeiter><objlist><objref>300</objref></objlist></bearbeiter><datum>2026-12-21</datum><bisDatum>2026-12-31</bisDatum><minutenAbwesend/></Abwesenheit><Abwesenheit><objid>4712</objid><bearbeiter><objlist><objref>301</objref></objlist></bearbeiter><datum>2026-12-10</datum><bisDatum>2026-12-10</bisDatum><minutenAbwesend>240</minutenAbwesend></Abwesenheit></QueryResponse></Body></Envelope>",
+    "context": []
+}

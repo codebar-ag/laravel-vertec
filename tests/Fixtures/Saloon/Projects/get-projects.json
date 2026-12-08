@@ -1,0 +1,8 @@
+{
+    "statusCode": 200,
+    "headers": {
+        "Content-Type": "text/xml"
+    },
+    "data": "<Envelope><Body><QueryResponse><Projekt><objid>1195</objid><code>PROCESS CONSULTING</code><betreffend>Prozessberatung</betreffend><aktiv>1</aktiv></Projekt><Projekt><objid>1192</objid><code>JOB MANAGEMENT</code><betreffend>Laufende Betreuung</betreffend><aktiv>0</aktiv></Projekt></QueryResponse></Body></Envelope>",
+    "context": []
+}

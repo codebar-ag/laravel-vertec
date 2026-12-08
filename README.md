@@ -7,7 +7,7 @@
 
 This package was developed to give you a quick start to the Vertec API.
 
-> **Work in progress:** the package currently ships the connector, facade and configuration only. API requests are not implemented yet.
+> **Work in progress:** the package talks to the Vertec XML interface (`/xml`) and has not been tested against a real Vertec instance yet.
 
 ## 📑 Table of Contents
 
@@ -16,6 +16,10 @@ This package was developed to give you a quick start to the Vertec API.
 - [Installation](#️-installation)
 - [Laravel Boost Skill](#-laravel-boost-skill)
 - [Usage](#-usage)
+  - [Response Handling](#response-handling)
+  - [Employees](#employees)
+  - [Absences](#absences)
+  - [Projects](#projects)
 - [Testing](#-testing)
 - [Changelog](#-changelog)
 - [Contributing](#️-contributing)
@@ -64,15 +68,62 @@ php artisan boost:install
 
 ## 🚀 Usage
 
-The connector is available via the `Vertec` facade or from the container. It is a [Saloon](https://docs.saloon.dev) connector that uses the configured URL as base URL and sends the API token as bearer token.
+The package uses the [Vertec XML interface](https://www.vertec.com/kb/vertec-xml-schnittstelle/). All methods are available via the `Vertec` facade and return a typed Response object.
+
+Vertec decides what is returned: every request runs with the rights of the user the API token belongs to, so you get the employees, absences and projects that user may see. The package adds no restriction of its own.
+
+### Response Handling
 
 ```php
 use CodebarAg\Vertec\Facades\Vertec;
-use CodebarAg\Vertec\VertecConnector;
 
-$connector = app(VertecConnector::class);
+$response = Vertec::getProjects();
 
-$response = Vertec::send($request); // any Saloon request
+if ($response->successful()) {
+    $projects = $response->dto(); // ProjectDto[]
+} else {
+    $response->status(); // int
+    $response->error();  // ?string
+}
+```
+
+### Employees
+
+```php
+$response = Vertec::getEmployees();
+$employees = $response->dto(); // EmployeeDto[]
+
+$employees[0]->id;           // Vertec object id
+$employees[0]->name;
+$employees[0]->abbreviation; // Vertec member "kuerzel"
+$employees[0]->values;       // every returned member, as returned by Vertec
+```
+
+### Absences
+
+```php
+$response = Vertec::getAbsences();
+$absences = $response->dto(); // AbsenceDto[]
+
+$absences[0]->id;         // Vertec object id
+$absences[0]->employeeId; // object id of the employee (Vertec member "bearbeiter")
+$absences[0]->from;       // Vertec member "datum", as returned by Vertec
+$absences[0]->to;         // Vertec member "bisDatum", as returned by Vertec
+$absences[0]->minutes;    // Vertec member "minutenAbwesend"; null when the absence covers whole days
+$absences[0]->values;     // every returned member, as returned by Vertec
+```
+
+### Projects
+
+```php
+$response = Vertec::getProjects();
+$projects = $response->dto(); // ProjectDto[]
+
+$projects[0]->id;          // Vertec object id
+$projects[0]->code;
+$projects[0]->description; // Vertec member "betreffend"
+$projects[0]->active;      // Vertec member "aktiv"
+$projects[0]->values;      // every returned member, as returned by Vertec
 ```
 
 ## 🧪 Testing

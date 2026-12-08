@@ -1,13 +1,13 @@
 ---
 name: laravel-vertec
-description: Interact with the Vertec API from Laravel via the Vertec facade or the VertecConnector (a Saloon connector) of the codebar-ag/laravel-vertec package.
+description: Read employees, absences and projects from Vertec through its XML interface, using typed DTOs and Response objects via the Vertec facade or connector of the codebar-ag/laravel-vertec package.
 ---
 
 # Laravel Vertec
 
 ## When to use this skill
 
-Use this skill when working with Vertec via the `codebar-ag/laravel-vertec` package.
+Use this skill when reading Vertec employees, absences or projects via the `codebar-ag/laravel-vertec` package.
 
 ## Setup
 
@@ -15,12 +15,31 @@ Requires `VERTEC_URL` (base URL of the Vertec instance) and `VERTEC_API_TOKEN` i
 
 ## Key concepts
 
-- `CodebarAg\Vertec\VertecConnector` is a Saloon connector. It uses `config('vertec.url')` as base URL and sends `config('vertec.api_token')` as bearer token.
-- The connector is bound in the container and available via the `CodebarAg\Vertec\Facades\Vertec` facade.
-- The package does not ship API requests yet: send your own Saloon requests through the connector.
+- The package talks to the Vertec XML interface (`POST {VERTEC_URL}/xml`, API token as bearer token), not the REST API.
+- All methods are available via the `Vertec` facade or the `VertecConnector` (a Saloon connector) directly.
+- **Output** is a typed `*Response` object. Call `->dto()` for the array of DTOs; it is `null` on failure.
+- Always check `->successful()` before calling `->dto()`. A Vertec fault counts as failure even with HTTP 200.
+- Vertec restricts the result to what the user of the API token may see. The package adds no restriction.
+
+## Employees, absences and projects
 
 ```php
 use CodebarAg\Vertec\Facades\Vertec;
 
-$response = Vertec::send($request);
+$employees = Vertec::getEmployees()->dto(); // EmployeeDto[]: id, name, abbreviation, values
+
+$absences = Vertec::getAbsences()->dto();   // AbsenceDto[]: id, employeeId, from, to, minutes, values
+
+$response = Vertec::getProjects();
+
+if ($response->successful()) {
+    $projects = $response->dto();          // ProjectDto[]: id, code, description, active, values
+} else {
+    $response->status();                   // int
+    $response->error();                    // ?string
+}
 ```
+
+`AbsenceDto::$employeeId` matches `EmployeeDto::$id`. `minutes` is `null` for an absence that covers whole days.
+
+`values` holds every returned member as the string Vertec returned. The methods take no filter: they return everything the API user may see.
