@@ -1,0 +1,73 @@
+{
+    "name": "codebar-ag/laravel-miro",
+    "description": "A simple way to interact with the Miro API in Laravel",
+    "keywords": [
+        "codebar-ag",
+        "laravel-miro",
+        "miro",
+        "laravel"
+    ],
+    "homepage": "https://github.com/codebar-ag/laravel-miro",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Sebastian Bürgin-Fix",
+            "email": "helpdesk@codebar.ch",
+            "homepage": "https://www.codebar.ch",
+            "role": "Software-Engineer"
+        }
+    ],
+    "require": {
+        "php": "^8.5",
+        "illuminate/contracts": "^13.0",
+        "saloonphp/cache-plugin": "^3.1",
+        "saloonphp/laravel-plugin": "^4.0|^5.0",
+        "saloonphp/saloon": "^4.0",
+        "spatie/laravel-package-tools": "^1.16"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.0",
+        "nunomaduro/collision": "^8.1|^9.0",
+        "orchestra/testbench": "^11.0",
+        "pestphp/pest": "^4.0|^5.0",
+        "pestphp/pest-plugin-laravel": "^4.0|^5.0",
+        "spatie/ray": "^1.28"
+    },
+    "autoload": {
+        "psr-4": {
+            "CodebarAg\\Miro\\": "src"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "CodebarAg\\Miro\\Tests\\": "tests"
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/pest --no-coverage --exclude-group=live",
+        "lint": "vendor/bin/pint",
+        "analyse": "vendor/bin/phpstan analyse",
+        "format": "vendor/bin/pint",
+        "test:live": "vendor/bin/pest --no-coverage --group=live"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "CodebarAg\\Miro\\MiroServiceProvider"
+            ],
+            "aliases": {
+                "Miro": "CodebarAg\\Miro\\Facades\\Miro"
+            }
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
