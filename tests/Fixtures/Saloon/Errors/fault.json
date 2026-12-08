@@ -1,0 +1,8 @@
+{
+    "statusCode": 200,
+    "headers": {
+        "Content-Type": "text\/xml"
+    },
+    "data": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<Envelope>\r\n  <Body>\r\n    <Fault>\r\n      <faultcode>Client<\/faultcode>\r\n      <faultstring>Error(s) in XML input<\/faultstring>\r\n      <details>\r\n        <detailitem>Error: no member named doesnotexist in class Project on line 1 col 144<\/detailitem>\r\n      <\/details>\r\n    <\/Fault>\r\n  <\/Body>\r\n<\/Envelope>\r\n",
+    "context": []
+}

@@ -10,6 +10,8 @@ it('uses the configured url as base url', function () {
 });
 
 it('authenticates with the configured api token', function () {
+    config()->set('vertec.api_token', 'fake-token');
+
     $authenticator = (new VertecConnector)->getAuthenticator();
 
     expect($authenticator)->toBeInstanceOf(TokenAuthenticator::class)

@@ -3,6 +3,7 @@
 use CodebarAg\Vertec\Dto\Projects\ProjectDto;
 use CodebarAg\Vertec\Requests\Projects\GetProjectsRequest;
 use CodebarAg\Vertec\Responses\Projects\ProjectResponse;
+use CodebarAg\Vertec\Tests\Support\VertecFixture;
 use CodebarAg\Vertec\VertecConnector;
 use Saloon\Http\Faking\Fixture;
 use Saloon\Http\Faking\MockClient;
@@ -17,14 +18,14 @@ function projectResponse(MockResponse|Fixture $mock): ProjectResponse
 }
 
 it('collectionFromResponse returns an array of ProjectDto on success', function () {
-    $response = projectResponse(MockResponse::fixture('Projects/get-projects'));
+    $response = projectResponse(new VertecFixture('Projects/get-projects'));
 
     expect($response->successful())->toBeTrue()
-        ->and($response->dto())->toBeArray()->toHaveCount(2)
+        ->and($response->dto())->toBeArray()->toHaveCount(3)
         ->and($response->dto()[0])->toBeInstanceOf(ProjectDto::class)
-        ->and($response->dto()[0]->id)->toBe('1195')
+        ->and($response->dto()[0]->id)->toBe('1966')
         ->and($response->dto()[0]->active)->toBeTrue()
-        ->and($response->dto()[1]->code)->toBe('JOB MANAGEMENT')
+        ->and($response->dto()[1]->code)->toBe('PROJECT-2')
         ->and($response->error())->toBeNull();
 });
 
@@ -35,7 +36,7 @@ it('returns an empty array when Vertec returns no objects', function () {
         ->and($response->dto())->toBe([]);
 });
 
-it('returns null dto on failure', function (MockResponse $mock, int $status, string $error) {
+it('returns null dto on failure', function (MockResponse|Fixture $mock, int $status, string $error) {
     $response = projectResponse($mock);
 
     expect($response->successful())->toBeFalse()
@@ -44,7 +45,7 @@ it('returns null dto on failure', function (MockResponse $mock, int $status, str
         ->and($response->dto())->toBeNull()
         ->and($response->error())->toBe($error);
 })->with([
-    'fault with http 200' => [fn () => MockResponse::make('<Envelope><Body><Fault><faultcode>Client</faultcode><faultstring>Invalid OCL</faultstring></Fault></Body></Envelope>', 200), 200, 'Client Invalid OCL'],
-    'http error' => [fn () => MockResponse::make('Unauthorized', 401), 401, 'Unauthorized'],
+    'fault with http 200' => [fn () => new VertecFixture('Errors/fault'), 200, 'Client Error(s) in XML input Error: no member named doesnotexist in class Project on line 1 col 144'],
+    'invalid api token' => [fn () => new VertecFixture('Errors/unauthorized'), 401, 'Invalid API token specified'],
     'body that is not xml' => [fn () => MockResponse::make('<html>', 200), 200, '<html>'],
 ]);

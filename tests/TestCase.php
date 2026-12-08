@@ -2,12 +2,15 @@
 
 namespace CodebarAg\Vertec\Tests;
 
+use CodebarAg\Vertec\Tests\Concerns\ReadsVertecCredentials;
 use CodebarAg\Vertec\VertecServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
 use Saloon\Config;
 
 class TestCase extends Orchestra
 {
+    use ReadsVertecCredentials;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -24,7 +27,10 @@ class TestCase extends Orchestra
 
     public function getEnvironmentSetUp($app): void
     {
-        $app['config']->set('vertec.url', 'https://vertec.test');
-        $app['config']->set('vertec.api_token', 'fake-token');
+        // RECORD_FIXTURES=true: a fixture that does not exist yet is recorded from the real Vertec instance.
+        $record = filter_var(getenv('RECORD_FIXTURES') ?: false, FILTER_VALIDATE_BOOLEAN);
+
+        $app['config']->set('vertec.url', $record ? $this->resolveEnvValue('VERTEC_URL') : 'https://vertec.test');
+        $app['config']->set('vertec.api_token', $record ? $this->resolveEnvValue('VERTEC_API_TOKEN') : 'fake-token');
     }
 }

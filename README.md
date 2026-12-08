@@ -7,7 +7,7 @@
 
 This package was developed to give you a quick start to the Vertec API.
 
-> **Work in progress:** the package talks to the Vertec XML interface (`/xml`) and has not been tested against a real Vertec instance yet.
+> **Work in progress:** the package talks to the Vertec XML interface (`/xml`) and currently reads employees, projects and absences.
 
 ## 📑 Table of Contents
 
@@ -106,10 +106,14 @@ $response = Vertec::getAbsences();
 $absences = $response->dto(); // AbsenceDto[]
 
 $absences[0]->id;         // Vertec object id
-$absences[0]->employeeId; // object id of the employee (Vertec member "bearbeiter")
-$absences[0]->from;       // Vertec member "datum", as returned by Vertec
-$absences[0]->to;         // Vertec member "bisDatum", as returned by Vertec
-$absences[0]->minutes;    // Vertec member "minutenAbwesend"; null when the absence covers whole days
+$absences[0]->employeeId; // object id of the employee, matches EmployeeDto::$id
+$absences[0]->typeId;     // object id of the absence type; null when the absence has none
+$absences[0]->typeCode;   // code of the absence type, for example "VAC"
+$absences[0]->typeName;   // name of the absence type in the language of the API user, for example "Ferien"
+$absences[0]->from;       // first day, "YYYY-MM-DD"
+$absences[0]->to;         // last day, "YYYY-MM-DD"; null when the absence is a single day
+$absences[0]->minutes;    // minutes of an hourly absence; null when the absence covers whole days
+$absences[0]->active;     // inactive absences do not count in Vertec
 $absences[0]->values;     // every returned member, as returned by Vertec
 ```
 
@@ -142,6 +146,14 @@ VERTEC_API_TOKEN=your_api_token_here
 ```bash
 vendor/bin/pest --group=live
 ```
+
+The fixtures in `tests/Fixtures/Saloon` are recorded from a real Vertec instance. To record them again, put the two variables into `.env.testing` and run:
+
+```bash
+composer fixtures:record
+```
+
+The answers in `tests/Fixtures/Saloon/Errors` (a Vertec fault and a rejected API token) are real answers too, but they are kept as they are and not recorded again. Only the first three objects of every answer are stored, and names of employees and projects are replaced by placeholders (see `tests/Support/VertecFixture.php`). The run that records reports failing tests, because it asserts against the answer of the instance; run `composer test` afterwards and adapt the expected values.
 
 Alternatively, add them to `.env.testing` in the project root.
 

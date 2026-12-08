@@ -1,9 +1,9 @@
 <?php
 
 use CodebarAg\Vertec\Requests\Employees\GetEmployeesRequest;
+use CodebarAg\Vertec\Tests\Support\VertecFixture;
 use CodebarAg\Vertec\VertecConnector;
 use Saloon\Enums\Method;
-use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Saloon;
 
 it('resolves the correct endpoint', function () {
@@ -25,7 +25,7 @@ it('queries all objects with their members', function () {
 
 it('can perform the request', function () {
     Saloon::fake([
-        GetEmployeesRequest::class => MockResponse::fixture('Employees/get-employees'),
+        GetEmployeesRequest::class => new VertecFixture('Employees/get-employees'),
     ]);
 
     $connector = new VertecConnector;

@@ -14,6 +14,15 @@ class GetAbsencesRequest extends QueryRequest
     /** @return array<int, string> */
     protected function members(): array
     {
-        return ['bearbeiter', 'datum', 'bisDatum', 'minutenAbwesend'];
+        return ['bearbeiter', 'typLink', 'datum', 'bisDatum', 'minutenAbwesend', 'aktiv'];
+    }
+
+    /** @return array<string, string> */
+    protected function expressions(): array
+    {
+        return [
+            'typeCode' => 'typLink.code',
+            'typeName' => 'typLink.asString',
+        ];
     }
 }

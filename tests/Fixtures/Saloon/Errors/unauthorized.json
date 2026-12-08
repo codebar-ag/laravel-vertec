@@ -1,0 +1,8 @@
+{
+    "statusCode": 401,
+    "headers": {
+        "Content-Type": "text\/plain"
+    },
+    "data": "Invalid API token specified",
+    "context": []
+}

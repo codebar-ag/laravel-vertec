@@ -1,8 +1,8 @@
 {
     "statusCode": 200,
     "headers": {
-        "Content-Type": "text/xml"
+        "Content-Type": "text\/xml"
     },
-    "data": "<Envelope><Body><QueryResponse><Abwesenheit><objid>4711</objid><bearbeiter><objlist><objref>300</objref></objlist></bearbeiter><datum>2026-12-21</datum><bisDatum>2026-12-31</bisDatum><minutenAbwesend/></Abwesenheit><Abwesenheit><objid>4712</objid><bearbeiter><objlist><objref>301</objref></objlist></bearbeiter><datum>2026-12-10</datum><bisDatum>2026-12-10</bisDatum><minutenAbwesend>240</minutenAbwesend></Abwesenheit></QueryResponse></Body></Envelope>",
+    "data": "<Envelope>\n  <Body>\n    <QueryResponse>\n      <Absence>\n        <objid>1871<\/objid>\n        <aktiv>1<\/aktiv>\n        <user>\n          <objref>1958<\/objref>\n        <\/user>\n        <bisDatum>2026-11-11<\/bisDatum>\n        <datum>2026-11-05<\/datum>\n        <minutenAbwesend\/>\n        <typelink>\n          <objref>218<\/objref>\n        <\/typelink>\n        <typeCode>VAC<\/typeCode>\n        <typeName>Ferien<\/typeName>\n      <\/Absence>\n      <Absence>\n        <objid>1870<\/objid>\n        <aktiv>1<\/aktiv>\n        <user>\n          <objref>1958<\/objref>\n        <\/user>\n        <bisDatum>2026-12-07<\/bisDatum>\n        <datum>2026-12-07<\/datum>\n        <minutenAbwesend\/>\n        <typelink>\n          <objref>218<\/objref>\n        <\/typelink>\n        <typeCode>VAC<\/typeCode>\n        <typeName>Ferien<\/typeName>\n      <\/Absence>\n      <Absence>\n        <objid>2333<\/objid>\n        <aktiv>1<\/aktiv>\n        <user>\n          <objref>1958<\/objref>\n        <\/user>\n        <bisDatum\/>\n        <datum>2027-02-23<\/datum>\n        <minutenAbwesend\/>\n        <typelink>\n          <objref\/>\n        <\/typelink>\n        <typeCode\/>\n        <typeName\/>\n      <\/Absence>\n    <\/QueryResponse>\n  <\/Body>\n<\/Envelope>",
     "context": []
 }

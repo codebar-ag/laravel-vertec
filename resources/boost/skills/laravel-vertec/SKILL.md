@@ -28,7 +28,7 @@ use CodebarAg\Vertec\Facades\Vertec;
 
 $employees = Vertec::getEmployees()->dto(); // EmployeeDto[]: id, name, abbreviation, values
 
-$absences = Vertec::getAbsences()->dto();   // AbsenceDto[]: id, employeeId, from, to, minutes, values
+$absences = Vertec::getAbsences()->dto();   // AbsenceDto[]: id, employeeId, typeId, typeCode, typeName, from, to, minutes, active, values
 
 $response = Vertec::getProjects();
 
@@ -40,6 +40,6 @@ if ($response->successful()) {
 }
 ```
 
-`AbsenceDto::$employeeId` matches `EmployeeDto::$id`. `minutes` is `null` for an absence that covers whole days.
+`AbsenceDto::$employeeId` matches `EmployeeDto::$id`. `from` and `to` are `YYYY-MM-DD` strings; `to` is `null` for a single day. `minutes` is `null` for an absence that covers whole days. `typeCode` (for example `VAC`) is language independent, `typeName` is not.
 
 `values` holds every returned member as the string Vertec returned. The methods take no filter: they return everything the API user may see.

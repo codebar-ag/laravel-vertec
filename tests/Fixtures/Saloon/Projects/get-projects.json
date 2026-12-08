@@ -1,8 +1,8 @@
 {
     "statusCode": 200,
     "headers": {
-        "Content-Type": "text/xml"
+        "Content-Type": "text\/xml"
     },
-    "data": "<Envelope><Body><QueryResponse><Projekt><objid>1195</objid><code>PROCESS CONSULTING</code><betreffend>Prozessberatung</betreffend><aktiv>1</aktiv></Projekt><Projekt><objid>1192</objid><code>JOB MANAGEMENT</code><betreffend>Laufende Betreuung</betreffend><aktiv>0</aktiv></Projekt></QueryResponse></Body></Envelope>",
+    "data": "<Envelope>\n  <Body>\n    <QueryResponse>\n      <Project>\n        <objid>1966<\/objid>\n        <aktiv>1<\/aktiv>\n        <betreffend>Project 1<\/betreffend>\n        <code>PROJECT-1<\/code>\n      <\/Project>\n      <Project>\n        <objid>2292<\/objid>\n        <aktiv>1<\/aktiv>\n        <betreffend\/>\n        <code>PROJECT-2<\/code>\n      <\/Project>\n      <Project>\n        <objid>2289<\/objid>\n        <aktiv>1<\/aktiv>\n        <betreffend\/>\n        <code>PROJECT-3<\/code>\n      <\/Project>\n    <\/QueryResponse>\n  <\/Body>\n<\/Envelope>",
     "context": []
 }
