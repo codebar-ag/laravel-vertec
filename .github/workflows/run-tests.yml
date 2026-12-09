@@ -1,6 +1,6 @@
 name: run-tests
 
-# no `paths:` filter: the P8.5 test jobs are required checks; a filtered workflow never
+# no `paths:` filter: the P8.6 test jobs are required checks; a filtered workflow never
 # reports on docs-only PRs and blocks them.
 on:
   push:
@@ -18,7 +18,7 @@ jobs:
       fail-fast: true
       matrix:
         os: [ubuntu-latest]
-        php: [8.5, 8.6]
+        php: [8.6]
         laravel: [13.*]
         stability: [prefer-lowest, prefer-stable]
 

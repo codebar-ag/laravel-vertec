@@ -5,9 +5,13 @@
 [![GitHub Tests](https://github.com/codebar-ag/laravel-vertec/actions/workflows/run-tests.yml/badge.svg?branch=main)](https://github.com/codebar-ag/laravel-vertec/actions/workflows/run-tests.yml)
 [![GitHub Code Style](https://github.com/codebar-ag/laravel-vertec/actions/workflows/fix-php-code-style-issues.yml/badge.svg?branch=main)](https://github.com/codebar-ag/laravel-vertec/actions/workflows/fix-php-code-style-issues.yml)
 
-This package was developed to give you a quick start to the Vertec API.
+This package reads employees, projects and absences from Vertec in your Laravel application, through the Vertec XML interface (`/xml`).
 
-> **Work in progress:** the package talks to the Vertec XML interface (`/xml`) and currently reads employees, projects and absences.
+> **Read only:** the package only reads. It does not create, change or delete anything in Vertec.
+
+The scope is deliberately small: it covers what we need today, and no further endpoints are planned for the XML interface.
+
+> **XML is not permanent:** the package will not stay on the XML interface forever. In the long run it will be moved to the Vertec REST API.
 
 ## 📑 Table of Contents
 
@@ -36,7 +40,7 @@ Vertec is a CRM and ERP software for service providers such as consultants, engi
 
 | PHP  | Laravel |
 |------|---------|
-| ^8.5 | ^13.0   |
+| ^8.6 | ^13.0   |
 
 ## ⚙️ Installation
 
