@@ -13,8 +13,9 @@ function absenceData(array $overrides = []): array
     return array_merge([
         'objid' => '4711',
         'user' => ['objref' => '301'],
-        'datum' => '2026-12-10',
-        'aktiv' => '1',
+        'userIsUser' => 'Y',
+        'entryDate' => '2026-12-10',
+        'active' => '1',
     ], $overrides);
 }
 
@@ -22,18 +23,23 @@ it('maps all fields from response', function () {
     $dto = AbsenceDto::fromResponse([
         'objid' => '4712',
         'user' => ['objref' => '301'],
-        'typelink' => ['objref' => '218'],
+        'typelink' => ['objref' => '1002'],
         'typeCode' => 'VAC',
         'typeName' => 'Ferien',
-        'datum' => '2026-12-10',
-        'bisDatum' => '2026-12-11',
-        'minutenAbwesend' => '240',
-        'aktiv' => '1',
+        'entryDate' => '2026-12-10',
+        'endDate' => '2026-12-11',
+        'minutesAbsent' => '240',
+        'active' => '1',
+        'userAbbreviation' => 'MMU',
+        'userIsUser' => 'Y',
+        'modifiedDateTime' => '2026-12-01T08:15:00',
     ]);
 
     expect($dto->id)->toBe('4712')
-        ->and($dto->employeeId)->toBe('301')
-        ->and($dto->typeId)->toBe('218')
+        ->and($dto->userId)->toBe('301')
+        ->and($dto->userAbbreviation)->toBe('MMU')
+        ->and($dto->modifiedAt?->toDateTimeString())->toBe('2026-12-01 08:15:00')
+        ->and($dto->typeId)->toBe('1002')
         ->and($dto->typeCode)->toBe('VAC')
         ->and($dto->typeName)->toBe('Ferien')
         ->and($dto->active)->toBeTrue()
@@ -41,11 +47,11 @@ it('maps all fields from response', function () {
         ->and($dto->to?->toDateTimeString())->toBe('2026-12-11 00:00:00')
         ->and($dto->minutes)->toBe(240)
         ->and($dto->values)->not->toHaveKey('objid')
-        ->and($dto->values['datum'])->toBe('2026-12-10');
+        ->and($dto->values['entryDate'])->toBe('2026-12-10');
 });
 
 it('sets the members Vertec may leave empty to null', function () {
-    $dto = AbsenceDto::fromResponse(absenceData(['typelink' => ['objref' => ''], 'typeCode' => '', 'bisDatum' => '', 'minutenAbwesend' => '']));
+    $dto = AbsenceDto::fromResponse(absenceData(['typelink' => ['objref' => ''], 'typeCode' => '', 'endDate' => '', 'minutesAbsent' => '']));
 
     expect($dto->typeId)->toBeNull()
         ->and($dto->typeCode)->toBeNull()
@@ -54,8 +60,8 @@ it('sets the members Vertec may leave empty to null', function () {
         ->and($dto->minutes)->toBeNull();
 });
 
-it('maps the active flag', function (string $aktiv, bool $expected) {
-    expect(AbsenceDto::fromResponse(absenceData(['aktiv' => $aktiv]))->active)->toBe($expected);
+it('maps the active flag', function (string $active, bool $expected) {
+    expect(AbsenceDto::fromResponse(absenceData(['active' => $active]))->active)->toBe($expected);
 })->with([
     ['1', true],
     ['0', false],
@@ -63,21 +69,29 @@ it('maps the active flag', function (string $aktiv, bool $expected) {
     ['N', false],
 ]);
 
-it('reads the employee from the German member name and from an object list', function () {
-    $data = Arr::except(absenceData(['bearbeiter' => ['objlist' => ['objref' => '302']]]), 'user');
+it('reads the user from an object list', function () {
+    $data = absenceData(['user' => ['objlist' => ['objref' => '302']]]);
 
-    expect(AbsenceDto::fromResponse($data)->employeeId)->toBe('302');
+    expect(AbsenceDto::fromResponse($data)->userId)->toBe('302');
+});
+
+it('has no user when the absence belongs to a group', function () {
+    $dto = AbsenceDto::fromResponse(absenceData(['user' => ['objref' => '77'], 'userIsUser' => 'N', 'userAbbreviation' => '']));
+
+    expect($dto->userId)->toBeNull()
+        ->and($dto->userAbbreviation)->toBeNull()
+        ->and($dto->values['user'])->toBe(['objref' => '77']);
 });
 
 it('requires the members every absence has', function (string $key) {
     AbsenceDto::fromResponse(Arr::except(absenceData(), $key));
-})->with(['objid', 'user', 'datum', 'aktiv'])->throws(InvalidResponseException::class);
+})->with(['objid', 'user', 'userIsUser', 'entryDate', 'active'])->throws(InvalidResponseException::class);
 
 it('rejects a value of the wrong type', function (string $key, string $value) {
     AbsenceDto::fromResponse(absenceData([$key => $value]));
 })->with([
-    ['datum', '10.12.2026'],
-    ['bisDatum', 'tomorrow'],
-    ['aktiv', 'maybe'],
-    ['minutenAbwesend', 'many'],
+    ['entryDate', '10.12.2026'],
+    ['endDate', 'tomorrow'],
+    ['active', 'maybe'],
+    ['minutesAbsent', 'many'],
 ])->throws(InvalidResponseException::class);

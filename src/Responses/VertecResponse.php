@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CodebarAg\Vertec\Responses;
 
+use CodebarAg\Vertec\Requests\QueryRequest;
+use CodebarAg\Vertec\Support\Value;
 use Saloon\Http\Response;
 use SimpleXMLElement;
 
@@ -81,11 +83,53 @@ abstract readonly class VertecResponse
             $values = $this->values($object);
 
             if (is_array($values)) {
-                $objects[] = $values;
+                $objects[] = $this->withCustomFields($this->withEnglishNames($values));
             }
         }
 
         return $objects;
+    }
+
+    /**
+     * Puts every member under its English name.
+     *
+     * A Vertec instance that still names its model in German returns a member under its German name,
+     * whichever name it was asked for by. Upper and lower case of a name are not told apart, as in Vertec.
+     *
+     * @param  array<string, mixed>  $values
+     * @return array<string, mixed>
+     */
+    private function withEnglishNames(array $values): array
+    {
+        $request = $this->response->getRequest();
+        $germanNames = $request instanceof QueryRequest ? $request->germanNames() : [];
+        $named = [];
+
+        foreach ($values as $name => $value) {
+            $named[$germanNames[strtolower($name)] ?? $name] = $value;
+        }
+
+        return $named;
+    }
+
+    /**
+     * Collects the custom fields the request asked for under their names.
+     *
+     * @param  array<string, mixed>  $values
+     * @return array<string, mixed>
+     */
+    private function withCustomFields(array $values): array
+    {
+        $request = $this->response->getRequest();
+        $customFields = [];
+
+        foreach ($request instanceof QueryRequest ? $request->customFields() : [] as $position => $name) {
+            $alias = QueryRequest::CUSTOM_FIELD_ALIAS.$position;
+            $customFields[$name] = $values[$alias] ?? null;
+            unset($values[$alias]);
+        }
+
+        return [...$values, Value::CUSTOM_FIELDS => $customFields];
     }
 
     /** @return array<string, mixed>|string */

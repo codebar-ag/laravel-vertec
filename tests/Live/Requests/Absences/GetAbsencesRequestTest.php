@@ -30,15 +30,44 @@ function filteredAbsenceIds(GetAbsencesDto $filter, Closure $matches): array
     return [$ids($response->dto()), $ids(array_filter(Vertec::getAbsences()->dto(), $matches))];
 }
 
-it('filters absences by employee', function () {
-    $employeeIds = collect(Vertec::getAbsences()->dto())->pluck('employeeId')->unique();
-
-    expect($employeeIds)->not->toBeEmpty();
-
-    foreach ($employeeIds as $employeeId) {
+it('filters absences by whether they belong to a user', function () {
+    foreach ([true, false] as $hasUser) {
         [$filtered, $expected] = filteredAbsenceIds(
-            new GetAbsencesDto(employeeId: $employeeId),
-            fn ($absence) => $absence->employeeId === $employeeId,
+            new GetAbsencesDto(hasUser: $hasUser),
+            fn ($absence) => ($absence->userId !== null) === $hasUser,
+        );
+
+        expect($filtered)->toBe($expected);
+    }
+})->group('live');
+
+it('reads the absence types and filters absences by them', function () {
+    $types = collect(Vertec::getAbsenceTypes()->dto());
+
+    expect($types)->not->toBeEmpty()
+        ->and($types->pluck('code')->filter())->not->toBeEmpty();
+
+    $used = collect(Vertec::getAbsences()->dto())->pluck('typeId')->filter()->unique()->values();
+
+    expect($types->pluck('id')->all())->toContain(...$used->all());
+
+    [$filtered, $expected] = filteredAbsenceIds(
+        new GetAbsencesDto(typeIds: $used->take(2)->all()),
+        fn ($absence) => $used->take(2)->contains($absence->typeId),
+    );
+
+    expect($filtered)->toBe($expected)->not->toBeEmpty();
+})->group('live');
+
+it('filters absences by user', function () {
+    $userIds = collect(Vertec::getAbsences()->dto())->pluck('userId')->filter()->unique();
+
+    expect($userIds)->not->toBeEmpty();
+
+    foreach ($userIds as $userId) {
+        [$filtered, $expected] = filteredAbsenceIds(
+            new GetAbsencesDto(userId: $userId),
+            fn ($absence) => $absence->userId === $userId,
         );
 
         expect($filtered)->toBe($expected);

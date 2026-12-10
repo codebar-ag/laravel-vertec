@@ -18,6 +18,24 @@ use Illuminate\Support\Arr;
  */
 final class Value
 {
+    /** The key the custom fields of an object are kept under, by their name. */
+    public const string CUSTOM_FIELDS = 'customFields';
+
+    /**
+     * The custom fields that were asked for, by name. A custom field without a value is null.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, string|null>
+     */
+    public static function customFields(array $data): array
+    {
+        $fields = Arr::get($data, self::CUSTOM_FIELDS);
+
+        return collect(is_array($fields) ? $fields : [])
+            ->mapWithKeys(fn (mixed $value, int|string $name): array => [(string) $name => is_string($value) && $value !== '' ? $value : null])
+            ->all();
+    }
+
     /**
      * @param  array<string, mixed>  $data
      *
@@ -116,27 +134,55 @@ final class Value
     }
 
     /**
-     * The object id a link member points to. Vertec answers with the English member name, whatever name was asked for.
+     * A point in time, which Vertec returns in ISO 8601 ("2026-11-05T14:03:22").
+     *
+     * Vertec returns it without a time zone, so it is read in the time zone of the Vertec instance.
      *
      * @param  array<string, mixed>  $data
-     * @param  array<int, string>  $keys
+     *
+     * @throws InvalidResponseException
      */
-    public static function nullableReference(array $data, array $keys): ?string
+    public static function nullableDateTime(array $data, string $key): ?CarbonImmutable
     {
-        return collect($keys)
-            ->flatMap(fn (string $key): array => [$key, $key.'.objref', $key.'.objlist.objref'])
+        $value = self::nullableString($data, $key);
+
+        if ($value === null) {
+            return null;
+        }
+
+        if (preg_match('/^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:?\d{2})?$/', $value) !== 1) {
+            throw InvalidResponseException::invalid($key, $value);
+        }
+
+        try {
+            return CarbonImmutable::parse($value, TimeZone::vertec());
+        } catch (InvalidFormatException) {
+            throw InvalidResponseException::invalid($key, $value);
+        }
+    }
+
+    /**
+     * The object id a link member points to. Vertec returns the name of a link member in lower case.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function nullableReference(array $data, string $key): ?string
+    {
+        $data = array_change_key_case($data);
+        $key = strtolower($key);
+
+        return collect([$key, $key.'.objref', $key.'.objlist.objref'])
             ->map(fn (string $path): ?string => self::nullableString($data, $path))
             ->first(fn (?string $id): bool => $id !== null);
     }
 
     /**
      * @param  array<string, mixed>  $data
-     * @param  array<int, string>  $keys
      *
      * @throws InvalidResponseException
      */
-    public static function reference(array $data, array $keys): string
+    public static function reference(array $data, string $key): string
     {
-        return self::nullableReference($data, $keys) ?? throw InvalidResponseException::missing($keys[0] ?? '');
+        return self::nullableReference($data, $key) ?? throw InvalidResponseException::missing($key);
     }
 }

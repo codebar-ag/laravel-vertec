@@ -1,17 +1,17 @@
 ---
 name: laravel-vertec
-description: Read employees, absences and projects from Vertec through its XML interface, using typed DTOs and Response objects via the Vertec facade or connector of the codebar-ag/laravel-vertec package.
+description: Read users, absences and projects from Vertec through its XML interface, using typed DTOs and Response objects via the Vertec facade or connector of the codebar-ag/laravel-vertec package.
 ---
 
 # Laravel Vertec
 
 ## When to use this skill
 
-Use this skill when reading Vertec employees, absences or projects via the `codebar-ag/laravel-vertec` package.
+Use this skill when reading Vertec users, absences or projects via the `codebar-ag/laravel-vertec` package.
 
 ## Setup
 
-Requires `VERTEC_URL` (base URL of the Vertec instance) and `VERTEC_API_TOKEN` in `.env`.
+Requires `VERTEC_URL` (base URL of the Vertec instance) and `VERTEC_API_TOKEN` in `.env`. Set `VERTEC_TIMEZONE` (for example `Europe/Zurich`) when the Vertec instance runs in another time zone than the app. `VERTEC_REQUEST_TIMEOUT` and `VERTEC_CONNECT_TIMEOUT` (default 30 each) set the seconds a request waits for the answer and for the connection.
 
 ## Key concepts
 
@@ -21,26 +21,26 @@ Requires `VERTEC_URL` (base URL of the Vertec instance) and `VERTEC_API_TOKEN` i
 - Always check `->successful()` before calling `->dto()`. A Vertec fault counts as failure even with HTTP 200.
 - Vertec restricts the result to what the user of the API token may see. The package adds no restriction.
 
-## Employees, absences and projects
+## Users, absences and projects
 
 ```php
 use CodebarAg\Vertec\Facades\Vertec;
 
-$employees = Vertec::getEmployees()->dto(); // EmployeeDto[]: id, name, abbreviation, values
+$users = Vertec::getUsers()->dto(); // UserDto[]: id, name, abbreviation, customFields, values
 
-$absences = Vertec::getAbsences()->dto();   // AbsenceDto[]: id, employeeId, typeId, typeCode, typeName, from, to, minutes, active, values
+$absences = Vertec::getAbsences()->dto();   // AbsenceDto[]: id, userId, userAbbreviation, typeId, typeCode, typeName, from, to, minutes, active, modifiedAt, customFields, values
 
 $response = Vertec::getProjects();
 
 if ($response->successful()) {
-    $projects = $response->dto();          // ProjectDto[]: id, code, description, active, values
+    $projects = $response->dto();          // ProjectDto[]: id, code, regarding, description, projectNumber, documentPath, managerId, managerAbbreviation, typeId, typeName, active, modifiedAt, customFields, values
 } else {
     $response->status();                   // int
     $response->error();                    // ?string
 }
 ```
 
-`AbsenceDto::$employeeId` matches `EmployeeDto::$id`. `id`, `employeeId`, `from` and `active` are never `null`; `from` and `to` are `CarbonImmutable`, `to` is `null` for a single day. A member that Vertec may leave empty is `null`, never an empty string. `minutes` is `null` for an absence that covers whole days. `typeCode` (for example `VAC`) is language independent, `typeName` is not.
+`AbsenceDto::$userId` and `ProjectDto::$managerId` match `UserDto::$id`; `userAbbreviation` and `managerAbbreviation` hold the abbreviation of that user. An absence can belong to a group of users instead: then `userId` and `userAbbreviation` are `null`. `ProjectDto::$regarding` is what the project is about (German "Betreffend"), `description` its description (German "Beschrieb"). The package asks Vertec with the English class and member names, so the keys of `values` are English (`entryDate`, `endDate`, `docPath`). `modifiedAt` is the last change as `CarbonImmutable`. `id`, `from` and `active` are never `null`; `from` and `to` are `CarbonImmutable`, `to` is `null` for a single day. A member that Vertec may leave empty is `null`, never an empty string. `minutes` is `null` for an absence that covers whole days. `typeCode` (for example `VAC`) is language independent, `typeName` is not.
 
 `values` holds every returned member as the string Vertec returned.
 
@@ -50,12 +50,21 @@ Without an argument the methods return everything the API user may see. Pass a f
 
 ```php
 use CodebarAg\Vertec\Dto\Absences\GetAbsencesDto;
-use CodebarAg\Vertec\Dto\Employees\GetEmployeesDto;
+use CodebarAg\Vertec\Dto\Users\GetUsersDto;
 use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
 
-Vertec::getAbsences(new GetAbsencesDto(employeeId: '1958', from: $firstDay, to: $lastDay, typeCode: 'VAC', active: true));
-Vertec::getProjects(new GetProjectsDto(active: true, code: 'RND-001'));
-Vertec::getEmployees(new GetEmployeesDto(active: true));
+Vertec::getAbsences(new GetAbsencesDto(userId: '1001', from: $firstDay, to: $lastDay, typeCode: 'VAC', active: true));
+Vertec::getProjects(new GetProjectsDto(active: true, code: 'RND-001', typeContains: 'Prod', modifiedSince: now()->subHours(2)));
+Vertec::getUsers(new GetUsersDto(active: true));
 ```
 
-`from` / `to` are `DateTimeInterface` and select absences that overlap the period. An object id that is not a number or a text with a single quote throws an `InvalidArgumentException`.
+`from` / `to` are `DateTimeInterface` and select absences that overlap the period. `typeContains` matches a part of the designation of the project type (`ProjectDto::$typeName`), case sensitive; `%` and `_` in it are wildcards of Vertec. `modifiedSince` is any `DateTimeInterface`; it is converted to the time zone of the Vertec instance (`VERTEC_TIMEZONE`, default: the app time zone), and `modifiedAt` is read in that time zone. `GetAbsencesDto` also takes `hasUser` (true: only absences with a `userId`; false: those of a group or of no one) and `typeIds` (object ids of absence types, any of them). `Vertec::getAbsenceTypes(new GetAbsenceTypesDto(active: true, customFields: ['Type_Approved']))` reads the absence types (`AbsenceTypeDto`: id, code, name, description, active, customFields, values); pass the ids of the types you want as `typeIds`. Every filter DTO filters by its own custom fields with `whereCustomFields: ['Name' => 'text' | true | false | null]` (exact text, yes/no field, field without a value; all must match). A custom field of the absence type is filtered on `GetAbsenceTypesDto`, not on `GetAbsencesDto`. Every filter DTO takes `limit` and `offset` to read page by page in the order of the object id (`new GetProjectsDto(limit: 100, offset: 200)`); prefer that on a large instance, where a request without a limit can take longer than the timeout. An object id that is not a number, an empty filter text or a text with a single quote throws an `InvalidArgumentException`; pass `null` to leave a filter out.
+
+## Custom fields
+
+Every `Get*Dto` takes `customFields`, the names of the Vertec custom fields (Zusatzfelder) to read. Each DTO returns them in `customFields`, keyed by name, as the text Vertec returns (`?string`, `null` when empty). Filter by them with `whereCustomFields`.
+
+```php
+$projects = Vertec::getProjects(new GetProjectsDto(customFields: ['Proj_Category']))->dto();
+$projects[0]->customFields['Proj_Category'];
+```

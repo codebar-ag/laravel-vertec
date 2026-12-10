@@ -1,0 +1,8 @@
+{
+    "statusCode": 200,
+    "headers": {
+        "Content-Type": "text\/xml"
+    },
+    "data": "<Envelope>\n  <Body>\n    <QueryResponse>\n      <Absencetype>\n        <objid>101<\/objid>\n        <active>1<\/active>\n        <code>TYPE1<\/code>\n        <description>Description 1<\/description>\n        <typeName>Type 1<\/typeName>\n      <\/Absencetype>\n      <Absencetype>\n        <objid>102<\/objid>\n        <active>1<\/active>\n        <code>TYPE2<\/code>\n        <description>Description 2<\/description>\n        <typeName>Type 2<\/typeName>\n      <\/Absencetype>\n      <Absencetype>\n        <objid>103<\/objid>\n        <active>1<\/active>\n        <code>TYPE3<\/code>\n        <description>Description 3<\/description>\n        <typeName>Type 3<\/typeName>\n      <\/Absencetype>\n    <\/QueryResponse>\n  <\/Body>\n<\/Envelope>",
+    "context": []
+}
