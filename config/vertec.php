@@ -35,4 +35,18 @@ return [
     |
     */
     'timezone' => env('VERTEC_TIMEZONE'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Vertec Timeouts
+    |--------------------------------------------------------------------------
+    |
+    | The seconds to wait for the connection to Vertec and for its answer.
+    | Raise the request timeout when a query returns many objects and Vertec
+    | needs longer than the default to answer.
+    |
+    */
+    'connect_timeout' => env('VERTEC_CONNECT_TIMEOUT', 10),
+
+    'request_timeout' => env('VERTEC_REQUEST_TIMEOUT', 30),
 ];

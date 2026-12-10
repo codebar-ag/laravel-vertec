@@ -13,16 +13,38 @@ use CodebarAg\Vertec\Requests\Users\GetUsersRequest;
 use CodebarAg\Vertec\Responses\Absences\AbsenceResponse;
 use CodebarAg\Vertec\Responses\Projects\ProjectResponse;
 use CodebarAg\Vertec\Responses\Users\UserResponse;
+use Saloon\Config;
 use Saloon\Http\Auth\TokenAuthenticator;
 use Saloon\Http\Connector;
+use Saloon\Traits\Plugins\HasTimeout;
 
 class VertecConnector extends Connector
 {
+    use HasTimeout;
+
     public function resolveBaseUrl(): string
     {
         $url = config('vertec.url');
 
         return is_string($url) ? rtrim($url, '/') : '';
+    }
+
+    /** The seconds to wait for the connection to Vertec (vertec.connect_timeout), the default of Saloon when none is configured. */
+    public function getConnectTimeout(): float
+    {
+        return $this->seconds(config('vertec.connect_timeout')) ?? Config::$defaultConnectionTimeout;
+    }
+
+    /** The seconds to wait for the answer of Vertec (vertec.request_timeout), the default of Saloon when none is configured. */
+    public function getRequestTimeout(): float
+    {
+        return $this->seconds(config('vertec.request_timeout')) ?? Config::$defaultRequestTimeout;
+    }
+
+    /** A configured number of seconds. Null when it is not set or not a number above zero: zero would wait without end. */
+    private function seconds(mixed $value): ?float
+    {
+        return is_numeric($value) && (float) $value > 0 ? (float) $value : null;
     }
 
     protected function defaultAuth(): TokenAuthenticator
