@@ -182,6 +182,41 @@ final class Ocl
         return self::whereFlag(sprintf('%s.oclIsKindOf(%s)', $member, $class), $state);
     }
 
+    /**
+     * Every one of the custom fields (Zusatzfelder) has the value given for it. Null when no field is given.
+     *
+     * A custom field is compared as the text Vertec returns for it, whatever type the field has:
+     * a text is the value the field is exactly, true and false are the "Y" and "N" of a yes/no field,
+     * and null is a field without a value.
+     *
+     * @param  array<array-key, string|bool|null>  $values  The value of each field, by the name of the field. A value without a name is rejected.
+     */
+    public static function whereCustomFields(array $values): ?string
+    {
+        $conditions = [];
+
+        foreach ($values as $name => $value) {
+            if (! is_string($name) || $name === '') {
+                throw new InvalidArgumentException('A custom field is filtered by its name, as the key of its value.');
+            }
+
+            if ($value === '') {
+                throw new InvalidArgumentException('A filter text must not be empty, pass null for a custom field without a value.');
+            }
+
+            $text = match ($value) {
+                true => 'Y',
+                false => 'N',
+                null => '',
+                default => $value,
+            };
+
+            $conditions[] = sprintf('%s = %s', self::customField($name), self::string($text));
+        }
+
+        return self::allOf(...$conditions);
+    }
+
     /** The value of a custom field (Zusatzfeld) as a text, whatever type the field has. */
     public static function customField(string $name): string
     {

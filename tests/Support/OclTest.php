@@ -127,3 +127,20 @@ it('builds the conditions for the class of an object and for one of several obje
 it('rejects an object id that is not a number among several', function () {
     Ocl::whereIdIn('typelink.objid', ['1002', '1 or true']);
 })->throws(InvalidArgumentException::class);
+
+it('builds the conditions for custom fields in one way for every type of field', function () {
+    expect(Ocl::whereCustomFields([]))->toBeNull()
+        ->and(Ocl::whereCustomFields(['Proj_Category' => 'Text']))->toBe("(customFieldAsString('Proj_Category') = 'Text')")
+        ->and(Ocl::whereCustomFields(['Type_Approved' => true, 'Type_Hidden' => false, 'Type_Note' => null]))
+        ->toBe("(customFieldAsString('Type_Approved') = 'Y') and (customFieldAsString('Type_Hidden') = 'N') and (customFieldAsString('Type_Note') = '')");
+});
+
+it('rejects a custom field filter that cannot be asked for', function (array $values) {
+    Ocl::whereCustomFields($values);
+})->with([
+    'no name' => [['Text']],
+    'an empty name' => [['' => 'Text']],
+    'an empty text' => [['Proj_Category' => '']],
+    'a quote in the name' => [["x') or ('" => 'Text']],
+    'a quote in the text' => [['Proj_Category' => "x' or 'a' = 'a"]],
+])->throws(InvalidArgumentException::class);

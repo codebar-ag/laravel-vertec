@@ -23,6 +23,7 @@ class GetAbsencesRequest extends QueryRequest
             Ocl::whereFlag('active', $this->filter->active),
             Ocl::whereKindOf('user', 'User', $this->filter->hasUser),
             Ocl::whereIdIn('typelink.objid', $this->filter->typeIds),
+            Ocl::whereCustomFields($this->filter->whereCustomFields),
         ]);
     }
 

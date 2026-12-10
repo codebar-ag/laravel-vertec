@@ -29,6 +29,7 @@ it('filters the absence types', function (GetAbsenceTypesDto $filter, string $oc
     'no filter' => [fn () => new GetAbsenceTypesDto, 'absencetype'],
     'active' => [fn () => new GetAbsenceTypesDto(active: true), 'absencetype->select((active))'],
     'code' => [fn () => new GetAbsenceTypesDto(code: 'VAC'), "absencetype->select((code = 'VAC'))"],
+    'yes/no custom field' => [fn () => new GetAbsenceTypesDto(active: true, whereCustomFields: ['Type_Approved' => true]), "absencetype->select((active) and ((customFieldAsString('Type_Approved') = 'Y')))"],
     'limit and offset' => [fn () => new GetAbsenceTypesDto(limit: 10, offset: 10), 'absencetype->orderby(objid)->subSequence(11, 20)'],
 ]);
 

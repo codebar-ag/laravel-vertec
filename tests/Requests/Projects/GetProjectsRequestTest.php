@@ -51,6 +51,7 @@ it('filters the projects', function (GetProjectsDto $filter, string $ocl) {
     'type' => [fn () => new GetProjectsDto(typeContains: 'Prod'), "project->select((type.designation->sqlLike('%Prod%')))"],
     'modified since' => [fn () => new GetProjectsDto(modifiedSince: new DateTimeImmutable('2026-12-10 12:00:00')), 'project->select((modifiedDateTime->dateToFloat >= 46366.500000))'],
     'active and type' => [fn () => new GetProjectsDto(active: true, typeContains: 'Prod'), "project->select((active) and (type.designation->sqlLike('%Prod%')))"],
+    'custom fields' => [fn () => new GetProjectsDto(whereCustomFields: ['Proj_Category' => 'Text', 'Proj_Done' => false]), "project->select(((customFieldAsString('Proj_Category') = 'Text') and (customFieldAsString('Proj_Done') = 'N')))"],
     'limit' => [fn () => new GetProjectsDto(limit: 100), 'project->orderby(objid)->subSequence(1, 100)'],
     'active, limit and offset' => [fn () => new GetProjectsDto(active: true, limit: 100, offset: 200), 'project->select((active))->orderby(objid)->subSequence(201, 300)'],
 ]);

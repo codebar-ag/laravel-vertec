@@ -16,6 +16,7 @@ class GetUsersRequest extends QueryRequest
     {
         return Ocl::select('user', [
             Ocl::whereFlag('active', $this->filter->active),
+            Ocl::whereCustomFields($this->filter->whereCustomFields),
         ]);
     }
 

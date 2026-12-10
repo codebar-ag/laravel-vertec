@@ -19,6 +19,7 @@ class GetProjectsRequest extends QueryRequest
             Ocl::whereString('code', $this->filter->code),
             Ocl::whereContains('type.designation', $this->filter->typeContains),
             Ocl::whereAtOrAfter('modifiedDateTime', $this->filter->modifiedSince),
+            Ocl::whereCustomFields($this->filter->whereCustomFields),
         ]);
     }
 

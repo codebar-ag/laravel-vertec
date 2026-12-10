@@ -17,6 +17,7 @@ class GetAbsenceTypesRequest extends QueryRequest
         return Ocl::select('absencetype', [
             Ocl::whereFlag('active', $this->filter->active),
             Ocl::whereString('code', $this->filter->code),
+            Ocl::whereCustomFields($this->filter->whereCustomFields),
         ]);
     }
 

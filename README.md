@@ -200,7 +200,7 @@ $response = Vertec::getUsers(new GetUsersDto(
 
 `from` and `to` take any `DateTimeInterface` (Carbon included); only the day is used. An absence matches when it overlaps the period, so an absence from 28 November to 3 December is found with `from` 1 December.
 
-An absence belongs to a user, to a group of users or to no one. With `hasUser: true` you only get the ones with a `userId`. `typeIds` takes the object ids of absence types. Read the types first when you need to pick them by a custom field, for example one that marks the approved types:
+An absence belongs to a user, to a group of users or to no one. With `hasUser: true` you only get the ones with a `userId`. `typeIds` takes the object ids of absence types. A custom field of the type is no custom field of the absence, so read the types first when you need to pick them by one, for example one that marks the approved types:
 
 ```php
 use CodebarAg\Vertec\Dto\Absences\GetAbsencesDto;
@@ -208,12 +208,9 @@ use CodebarAg\Vertec\Dto\AbsenceTypes\AbsenceTypeDto;
 use CodebarAg\Vertec\Dto\AbsenceTypes\GetAbsenceTypesDto;
 use CodebarAg\Vertec\Facades\Vertec;
 
-$types = Vertec::getAbsenceTypes(new GetAbsenceTypesDto(active: true, customFields: ['Type_Approved']))->dto() ?? [];
+$types = Vertec::getAbsenceTypes(new GetAbsenceTypesDto(active: true, whereCustomFields: ['Type_Approved' => true]))->dto() ?? [];
 
-$approved = collect($types)
-    ->filter(fn (AbsenceTypeDto $type): bool => $type->customFields['Type_Approved'] === 'Y')   // a yes/no custom field is "Y" or "N"
-    ->pluck('id')
-    ->all();
+$approved = array_map(fn (AbsenceTypeDto $type): string => $type->id, $types);
 
 $absences = Vertec::getAbsences(new GetAbsencesDto(active: true, hasUser: true, typeIds: $approved, limit: 100))->dto();
 ```
@@ -268,7 +265,19 @@ $response->dto()[0]->customFields['Proj_Category']; // ?string
 
 `GetUsersDto` and `GetAbsencesDto` take `customFields` the same way.
 
-Every value is the text Vertec returns for the field, whatever type the field has (`customFieldAsString`); a field without a value is `null`. Converting a number, a date or a flag is up to you. Custom fields are only read: they cannot be used to filter. A name must not contain a single quote.
+Every value is the text Vertec returns for the field, whatever type the field has (`customFieldAsString`); a field without a value is `null`. Converting a number, a date or a flag is up to you. A name must not contain a single quote.
+
+Every filter DTO filters by custom fields in the same way, with `whereCustomFields`: the value of each field by its name, and all of them must match.
+
+```php
+Vertec::getProjects(new GetProjectsDto(whereCustomFields: [
+    'Proj_Category' => 'Text',   // a text: the field is exactly this text
+    'Proj_Done' => false,        // true or false: a yes/no field
+    'Proj_Note' => null,         // null: the field has no value
+]));
+```
+
+A field is compared as the text Vertec returns for it, so a number or a date is given as that text. A field Vertec does not know matches nothing.
 
 ## 🧪 Testing
 

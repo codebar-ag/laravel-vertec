@@ -17,6 +17,7 @@ class GetAbsencesDto
      * @param  bool|null  $hasUser  Only absences of a user (true), or only those of a group of users or of no one (false).
      * @param  array<int, string>  $typeIds  Only absences of one of these types (Vertec object ids), see AbsenceTypeDto::$id. Empty: of any type.
      * @param  array<int, string>  $customFields  Names of the custom fields (Zusatzfelder) to read for every absence.
+     * @param  array<string, string|bool|null>  $whereCustomFields  Only absences whose custom fields have these values, by the name of the field: a text the field is exactly, true or false for a yes/no field, null for a field without a value.
      * @param  int|null  $limit  The number of absences that are read at most, in the order of their object id. Null: all of them.
      * @param  int  $offset  The number of absences that are skipped before the first one that is read. Needs a limit.
      */
@@ -29,6 +30,7 @@ class GetAbsencesDto
         public readonly ?bool $hasUser = null,
         public readonly array $typeIds = [],
         public readonly array $customFields = [],
+        public readonly array $whereCustomFields = [],
         public readonly ?int $limit = null,
         public readonly int $offset = 0,
     ) {}
