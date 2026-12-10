@@ -15,6 +15,8 @@ class GetAbsencesDto
      * @param  string|null  $typeCode  Only absences of the type with this code, for example "VAC".
      * @param  bool|null  $active  Only active (true) or only inactive (false) absences.
      * @param  array<int, string>  $customFields  Names of the custom fields (Zusatzfelder) to read for every absence.
+     * @param  int|null  $limit  The number of absences that are read at most, in the order of their object id. Null: all of them.
+     * @param  int  $offset  The number of absences that are skipped before the first one that is read. Needs a limit.
      */
     public function __construct(
         public readonly ?string $userId = null,
@@ -23,5 +25,7 @@ class GetAbsencesDto
         public readonly ?string $typeCode = null,
         public readonly ?bool $active = null,
         public readonly array $customFields = [],
+        public readonly ?int $limit = null,
+        public readonly int $offset = 0,
     ) {}
 }

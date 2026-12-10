@@ -45,6 +45,7 @@ it('filters the users', function (GetUsersDto $filter, string $ocl) {
     'no filter' => [fn () => new GetUsersDto, 'user'],
     'active' => [fn () => new GetUsersDto(active: true), 'user->select((active))'],
     'inactive' => [fn () => new GetUsersDto(active: false), 'user->select((not active))'],
+    'limit and offset' => [fn () => new GetUsersDto(limit: 50, offset: 50), 'user->orderby(objid)->subSequence(51, 100)'],
 ]);
 
 it('asks for custom fields', function () {

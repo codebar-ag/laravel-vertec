@@ -51,6 +51,16 @@ class GetAbsencesRequest extends QueryRequest
         return ['user', 'typelink', 'entryDate', 'endDate', 'minutesAbsent', 'active', 'modifiedDateTime'];
     }
 
+    public function limit(): ?int
+    {
+        return $this->filter->limit;
+    }
+
+    public function offset(): int
+    {
+        return $this->filter->offset;
+    }
+
     /**
      * The type member only returns the id of the absence type, so its code and name are asked for on top,
      * and so is the abbreviation of the user.

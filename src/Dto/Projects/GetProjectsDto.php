@@ -14,6 +14,8 @@ class GetProjectsDto
      * @param  string|null  $typeContains  Only projects whose project type has this text in its designation, for example "Prod".
      * @param  DateTimeInterface|null  $modifiedSince  Only projects that were changed at or after this point in time.
      * @param  array<int, string>  $customFields  Names of the custom fields (Zusatzfelder) to read for every project.
+     * @param  int|null  $limit  The number of projects that are read at most, in the order of their object id. Null: all of them.
+     * @param  int  $offset  The number of projects that are skipped before the first one that is read. Needs a limit.
      */
     public function __construct(
         public readonly ?bool $active = null,
@@ -21,5 +23,7 @@ class GetProjectsDto
         public readonly ?string $typeContains = null,
         public readonly ?DateTimeInterface $modifiedSince = null,
         public readonly array $customFields = [],
+        public readonly ?int $limit = null,
+        public readonly int $offset = 0,
     ) {}
 }

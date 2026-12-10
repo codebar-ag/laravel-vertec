@@ -30,6 +30,33 @@ final class Ocl
         return $condition === null ? $class : $class.'->select('.$condition.')';
     }
 
+    /**
+     * A page of the objects: at most as many as the limit, after as many as the offset are skipped.
+     *
+     * The objects are put in the order of their object id first, so that a page holds the same objects every time
+     * and no object is in two pages. A page that starts after the last object is empty.
+     */
+    public static function page(string $ocl, ?int $limit, int $offset = 0): string
+    {
+        if ($offset < 0) {
+            throw new InvalidArgumentException('An offset must not be below zero, '.$offset.' given.');
+        }
+
+        if ($limit === null) {
+            if ($offset > 0) {
+                throw new InvalidArgumentException('An offset needs a limit.');
+            }
+
+            return $ocl;
+        }
+
+        if ($limit < 1) {
+            throw new InvalidArgumentException('A limit must be at least 1, '.$limit.' given.');
+        }
+
+        return sprintf('%s->orderby(objid)->subSequence(%d, %d)', $ocl, $offset + 1, $offset + $limit);
+    }
+
     /** Every one of the conditions is met. Null when there is no condition. */
     public static function allOf(?string ...$conditions): ?string
     {

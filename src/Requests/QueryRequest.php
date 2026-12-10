@@ -25,10 +25,23 @@ abstract class QueryRequest extends Request implements HasBody
         return '/xml';
     }
 
+    /** The objects that are asked for, before they are cut to a page. */
     abstract protected function ocl(): string;
 
     /** @return array<int, string> */
     abstract protected function members(): array;
+
+    /** The number of objects that are asked for at most. Null: all of them. */
+    public function limit(): ?int
+    {
+        return null;
+    }
+
+    /** The number of objects that are skipped before the first one that is asked for. */
+    public function offset(): int
+    {
+        return 0;
+    }
 
     /**
      * OCL expressions that are evaluated for every object, keyed by the name their value is returned under.
@@ -51,7 +64,7 @@ abstract class QueryRequest extends Request implements HasBody
     {
         return Xml::envelope(
             '<Query>'
-            .'<Selection>'.Xml::element('ocl', $this->ocl()).'</Selection>'
+            .'<Selection>'.Xml::element('ocl', Ocl::page($this->ocl(), $this->limit(), $this->offset())).'</Selection>'
             .'<Resultdef>'.$this->memberElements().$this->expressionElements().'</Resultdef>'
             .'</Query>'
         );

@@ -33,6 +33,16 @@ class GetProjectsRequest extends QueryRequest
         return ['code', 'regarding', 'description', 'projectnumber', 'docPath', 'projectmanager', 'type', 'active', 'modifiedDateTime'];
     }
 
+    public function limit(): ?int
+    {
+        return $this->filter->limit;
+    }
+
+    public function offset(): int
+    {
+        return $this->filter->offset;
+    }
+
     /**
      * The project manager and the project type members only return an object id, so the abbreviation of the
      * manager and the designation of the type are asked for on top.

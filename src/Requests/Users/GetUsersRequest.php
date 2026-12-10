@@ -25,6 +25,16 @@ class GetUsersRequest extends QueryRequest
         return ['name', 'abbreviation'];
     }
 
+    public function limit(): ?int
+    {
+        return $this->filter->limit;
+    }
+
+    public function offset(): int
+    {
+        return $this->filter->offset;
+    }
+
     /** @return array<int, string> */
     public function customFields(): array
     {

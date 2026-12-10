@@ -202,6 +202,27 @@ $response = Vertec::getUsers(new GetUsersDto(
 
 Vertec keeps a point in time without a time zone, as the wall clock of the instance. `modifiedSince` is converted to the time zone of your Vertec instance before it is sent, and `modifiedAt` is read in that time zone. Set it with `VERTEC_TIMEZONE` (for example `Europe/Zurich`) when it differs from the time zone of your application, which is used otherwise.
 
+### Pages
+
+Without a limit a request reads every object that matches, which takes long on a large Vertec instance. With `limit` and `offset` you read the objects page by page, in the order of their object id:
+
+```php
+use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
+use CodebarAg\Vertec\Facades\Vertec;
+
+$offset = 0;
+
+do {
+    $projects = Vertec::getProjects(new GetProjectsDto(active: true, limit: 100, offset: $offset))->dto() ?? [];
+
+    // ...
+
+    $offset += 100;
+} while (count($projects) === 100);
+```
+
+`GetUsersDto` and `GetAbsencesDto` take `limit` and `offset` in the same way. A page after the last object is empty. An `offset` needs a `limit`, and a `limit` below 1 or an `offset` below 0 throws an `InvalidArgumentException`.
+
 The filter values are checked before they are sent: an object id must consist of digits, and a text must not be empty or contain a single quote. Otherwise an `InvalidArgumentException` is thrown.
 
 ### Custom Fields

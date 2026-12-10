@@ -55,6 +55,7 @@ it('filters the absences', function (GetAbsencesDto $filter, string $ocl) {
     'type' => [fn () => new GetAbsencesDto(typeCode: 'VAC'), "absence->select((typelink.code = 'VAC'))"],
     'inactive' => [fn () => new GetAbsencesDto(active: false), 'absence->select((not active))'],
     'user and active' => [fn () => new GetAbsencesDto(userId: '1001', active: true), 'absence->select((user.objid = 1001) and (active))'],
+    'active and limit' => [fn () => new GetAbsencesDto(active: true, limit: 100), 'absence->select((active))->orderby(objid)->subSequence(1, 100)'],
 ]);
 
 it('rejects a filter value that would change the query', function () {

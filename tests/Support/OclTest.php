@@ -100,3 +100,18 @@ it('rejects an empty text to search for', function () {
 it('reads a custom field as a text', function () {
     expect(Ocl::customField('Proj_Category'))->toBe("customFieldAsString('Proj_Category')");
 });
+
+it('cuts the objects to a page in the order of their object id', function () {
+    expect(Ocl::page('project', null))->toBe('project')
+        ->and(Ocl::page('project', 100))->toBe('project->orderby(objid)->subSequence(1, 100)')
+        ->and(Ocl::page('project->select((active))', 100, 200))->toBe('project->select((active))->orderby(objid)->subSequence(201, 300)');
+});
+
+it('rejects a page that cannot be asked for', function (?int $limit, int $offset) {
+    Ocl::page('project', $limit, $offset);
+})->with([
+    'a limit of zero' => [0, 0],
+    'a limit below zero' => [-1, 0],
+    'an offset below zero' => [10, -1],
+    'an offset without a limit' => [null, 10],
+])->throws(InvalidArgumentException::class);

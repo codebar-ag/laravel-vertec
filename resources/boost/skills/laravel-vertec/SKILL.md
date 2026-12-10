@@ -58,7 +58,7 @@ Vertec::getProjects(new GetProjectsDto(active: true, code: 'RND-001', typeContai
 Vertec::getUsers(new GetUsersDto(active: true));
 ```
 
-`from` / `to` are `DateTimeInterface` and select absences that overlap the period. `typeContains` matches a part of the designation of the project type (`ProjectDto::$typeName`), case sensitive; `%` and `_` in it are wildcards of Vertec. `modifiedSince` is any `DateTimeInterface`; it is converted to the time zone of the Vertec instance (`VERTEC_TIMEZONE`, default: the app time zone), and `modifiedAt` is read in that time zone. An object id that is not a number, an empty filter text or a text with a single quote throws an `InvalidArgumentException`; pass `null` to leave a filter out.
+`from` / `to` are `DateTimeInterface` and select absences that overlap the period. `typeContains` matches a part of the designation of the project type (`ProjectDto::$typeName`), case sensitive; `%` and `_` in it are wildcards of Vertec. `modifiedSince` is any `DateTimeInterface`; it is converted to the time zone of the Vertec instance (`VERTEC_TIMEZONE`, default: the app time zone), and `modifiedAt` is read in that time zone. Every filter DTO takes `limit` and `offset` to read page by page in the order of the object id (`new GetProjectsDto(limit: 100, offset: 200)`); prefer that on a large instance, where a request without a limit can take longer than the timeout. An object id that is not a number, an empty filter text or a text with a single quote throws an `InvalidArgumentException`; pass `null` to leave a filter out.
 
 ## Custom fields
 

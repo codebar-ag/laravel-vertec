@@ -14,6 +14,20 @@ it('can get projects', function () {
         ->each->toBeInstanceOf(ProjectDto::class);
 })->group('live');
 
+it('reads projects page by page', function () {
+    $all = collect(Vertec::getProjects()->dto())->sortBy(fn (ProjectDto $project): int => (int) $project->id)->pluck('id')->values();
+
+    $first = Vertec::getProjects(new GetProjectsDto(limit: 2));
+    $second = Vertec::getProjects(new GetProjectsDto(limit: 2, offset: 2));
+    $afterTheLast = Vertec::getProjects(new GetProjectsDto(limit: 2, offset: $all->count()));
+
+    expect($first->error())->toBeNull()
+        ->and(collect($first->dto())->pluck('id')->all())->toBe($all->slice(0, 2)->values()->all())
+        ->and(collect($second->dto())->pluck('id')->all())->toBe($all->slice(2, 2)->values()->all())
+        ->and($afterTheLast->error())->toBeNull()
+        ->and($afterTheLast->dto())->toBe([]);
+})->group('live');
+
 it('can filter projects', function () {
     $code = Vertec::getProjects()->dto()[0]->code;
 
