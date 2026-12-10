@@ -41,7 +41,7 @@ Vertec is a CRM and ERP software for service providers such as consultants, engi
 
 | PHP  | Laravel |
 |------|---------|
-| ^8.6 | ^13.0   |
+| ^8.5 | ^13.0   |
 
 ## ⚙️ Installation
 
