@@ -16,7 +16,7 @@ class GetAbsencesRequest extends QueryRequest
     protected function ocl(): string
     {
         return Ocl::select('abwesenheit', [
-            Ocl::whereId('bearbeiter.objid', $this->filter->employeeId),
+            Ocl::whereId('bearbeiter.objid', $this->filter->userId),
             $this->whereEndsOnOrAfter($this->filter->from),
             Ocl::whereOnOrBefore('datum', $this->filter->to),
             Ocl::whereString('typLink.code', $this->filter->typeCode),
@@ -42,17 +42,20 @@ class GetAbsencesRequest extends QueryRequest
     }
 
     /**
-     * Vertec names the members in German: employee, type, first day, last day, minutes absent, active.
+     * Vertec names the members in German: user, type, first day, last day, minutes absent, active, last change.
      *
      * @return array<int, string>
      */
     protected function members(): array
     {
-        return ['bearbeiter', 'typLink', 'datum', 'bisDatum', 'minutenAbwesend', 'aktiv'];
+        return ['bearbeiter', 'typLink', 'datum', 'bisDatum', 'minutenAbwesend', 'aktiv', 'modifiedDateTime'];
     }
 
     /**
-     * The type member only returns the id of the absence type, so its code and name are asked for on top.
+     * The type member only returns the id of the absence type, so its code and name are asked for on top,
+     * and so is the abbreviation of the user.
+     *
+     * An absence belongs to a user or to a group of users, and only a user has an abbreviation.
      *
      * @return array<string, string>
      */
@@ -61,6 +64,13 @@ class GetAbsencesRequest extends QueryRequest
         return [
             'typeCode' => 'typLink.code',
             'typeName' => 'typLink.asString',
+            'userAbbreviation' => "if bearbeiter.oclIsKindOf(Projektbearbeiter) then bearbeiter.oclAsType(Projektbearbeiter).kuerzel else '' endif",
         ];
+    }
+
+    /** @return array<int, string> */
+    public function customFields(): array
+    {
+        return array_values(array_unique($this->filter->customFields));
     }
 }

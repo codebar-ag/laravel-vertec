@@ -1,5 +1,6 @@
 <?php
 
+use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
 use CodebarAg\Vertec\Dto\Projects\ProjectDto;
 use CodebarAg\Vertec\Requests\Projects\GetProjectsRequest;
 use CodebarAg\Vertec\Responses\Projects\ProjectResponse;
@@ -26,7 +27,7 @@ it('collectionFromResponse returns an array of ProjectDto on success', function 
         ->and($response->dto()[0]->id)->toBe('1966')
         ->and($response->dto()[0]->active)->toBeTrue()
         ->and($response->dto()[1]->code)->toBe('PROJECT-2')
-        ->and($response->dto()[1]->description)->toBeNull()
+        ->and($response->dto()[1]->regarding)->toBeNull()
         ->and($response->error())->toBeNull();
 });
 
@@ -50,3 +51,26 @@ it('returns null dto on failure', function (MockResponse|Fixture $mock, int $sta
     'invalid api token' => [fn () => new VertecFixture('Errors/unauthorized'), 401, 'Invalid API token specified'],
     'body that is not xml' => [fn () => MockResponse::make('<html>', 200), 200, '<html>'],
 ]);
+
+it('returns the custom fields that were asked for by their name', function () {
+    $connector = new VertecConnector;
+    $connector->withMockClient(new MockClient([GetProjectsRequest::class => MockResponse::make(
+        '<Envelope><Body><QueryResponse>'
+        .'<Project><objid>1</objid><code>A</code><customField0>Chur</customField0><customField1/></Project>'
+        .'<Project><objid>2</objid><code>B</code><customField0/><customField1>P:\B</customField1></Project>'
+        .'</QueryResponse></Body></Envelope>',
+        200,
+    )]));
+
+    $response = ProjectResponse::collectionFromResponse($connector->send(new GetProjectsRequest(
+        new GetProjectsDto(customFields: ['Proj_Gemeinde', 'Proj Pfad']),
+    )));
+
+    expect($response->dto()[0]->customFields)->toBe(['Proj_Gemeinde' => 'Chur', 'Proj Pfad' => null])
+        ->and($response->dto()[1]->customFields)->toBe(['Proj_Gemeinde' => null, 'Proj Pfad' => 'P:\B'])
+        ->and($response->dto()[0]->values)->toBe(['code' => 'A']);
+});
+
+it('has no custom fields when none were asked for', function () {
+    expect(projectResponse(new VertecFixture('Projects/get-projects'))->dto()[0]->customFields)->toBe([]);
+});

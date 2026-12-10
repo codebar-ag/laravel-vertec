@@ -65,6 +65,22 @@ final class Ocl
         return $date === null ? null : $member.' >= '.self::date($date);
     }
 
+    /**
+     * The text member contains this text, upper and lower case are told apart. Null when no text is given.
+     *
+     * "%" (any text) and "_" (any single character) in the text are wildcards of Vertec.
+     */
+    public static function whereContains(string $member, ?string $value): ?string
+    {
+        return $value === null ? null : $member.'->sqlLike('.self::string('%'.$value.'%').')';
+    }
+
+    /** The member is at or after this point in time. Null when none is given. */
+    public static function whereAtOrAfter(string $member, ?DateTimeInterface $dateTime): ?string
+    {
+        return $dateTime === null ? null : $member.'->dateToFloat >= '.self::dateTime($dateTime);
+    }
+
     /** The member has no value. */
     public static function whereEmpty(string $member): string
     {
@@ -81,9 +97,29 @@ final class Ocl
         };
     }
 
+    /** The value of a custom field (Zusatzfeld) as a text, whatever type the field has. */
+    public static function customField(string $name): string
+    {
+        return 'zusatzfeldAsString('.self::string($name).')';
+    }
+
     public static function date(DateTimeInterface $date): string
     {
         return 'encodeDate('.$date->format('Y,n,j').')';
+    }
+
+    /**
+     * A point in time as the number Vertec counts it in: the days since 30 December 1899, the time of day as the fraction.
+     *
+     * OCL has no way to write a date with a time, so both sides are compared as this number.
+     * The day and the time are taken as they are given, no time zone is converted.
+     */
+    public static function dateTime(DateTimeInterface $dateTime): string
+    {
+        $days = intdiv(gmmktime(0, 0, 0, (int) $dateTime->format('n'), (int) $dateTime->format('j'), (int) $dateTime->format('Y')) - gmmktime(0, 0, 0, 12, 30, 1899), 86400);
+        $seconds = (int) $dateTime->format('G') * 3600 + (int) $dateTime->format('i') * 60 + (int) $dateTime->format('s');
+
+        return number_format($days + $seconds / 86400, 6, '.', '');
     }
 
     public static function id(string $id): string

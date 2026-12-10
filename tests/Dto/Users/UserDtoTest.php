@@ -1,10 +1,10 @@
 <?php
 
-use CodebarAg\Vertec\Dto\Employees\EmployeeDto;
+use CodebarAg\Vertec\Dto\Users\UserDto;
 use CodebarAg\Vertec\Exceptions\InvalidResponseException;
 
 it('maps all fields from response', function () {
-    $dto = EmployeeDto::fromResponse([
+    $dto = UserDto::fromResponse([
         'objid' => '1206',
         'name' => 'Christoph Keller',
         'kuerzel' => 'CKE',
@@ -18,11 +18,11 @@ it('maps all fields from response', function () {
 });
 
 it('requires the object id', function () {
-    EmployeeDto::fromResponse(['name' => 'Christoph Keller']);
+    UserDto::fromResponse(['name' => 'Christoph Keller']);
 })->throws(InvalidResponseException::class, 'objid');
 
 it('sets the members Vertec may leave empty to null', function () {
-    $dto = EmployeeDto::fromResponse(['objid' => '1206', 'kuerzel' => '']);
+    $dto = UserDto::fromResponse(['objid' => '1206', 'kuerzel' => '']);
 
     expect($dto->name)->toBeNull()
         ->and($dto->abbreviation)->toBeNull()

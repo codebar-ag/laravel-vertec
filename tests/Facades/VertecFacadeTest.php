@@ -3,11 +3,11 @@
 use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
 use CodebarAg\Vertec\Facades\Vertec;
 use CodebarAg\Vertec\Requests\Absences\GetAbsencesRequest;
-use CodebarAg\Vertec\Requests\Employees\GetEmployeesRequest;
 use CodebarAg\Vertec\Requests\Projects\GetProjectsRequest;
+use CodebarAg\Vertec\Requests\Users\GetUsersRequest;
 use CodebarAg\Vertec\Responses\Absences\AbsenceResponse;
-use CodebarAg\Vertec\Responses\Employees\EmployeeResponse;
 use CodebarAg\Vertec\Responses\Projects\ProjectResponse;
+use CodebarAg\Vertec\Responses\Users\UserResponse;
 use CodebarAg\Vertec\Tests\Support\VertecFixture;
 use CodebarAg\Vertec\VertecConnector;
 use Saloon\Http\Request;
@@ -17,13 +17,13 @@ it('resolves to VertecConnector', function () {
     expect(Vertec::getFacadeRoot())->toBeInstanceOf(VertecConnector::class);
 });
 
-it('getEmployees proxies to connector and returns EmployeeResponse', function () {
-    Saloon::fake([GetEmployeesRequest::class => new VertecFixture('Employees/get-employees')]);
+it('getUsers proxies to connector and returns UserResponse', function () {
+    Saloon::fake([GetUsersRequest::class => new VertecFixture('Users/get-users')]);
 
-    $response = Vertec::getEmployees();
+    $response = Vertec::getUsers();
 
-    expect($response)->toBeInstanceOf(EmployeeResponse::class)
-        ->and($response->dto()[1]->name)->toBe('Employee 2');
+    expect($response)->toBeInstanceOf(UserResponse::class)
+        ->and($response->dto()[1]->name)->toBe('User 2');
 
     Saloon::assertSent(fn (Request $request) => str_contains((string) $request->body(), '<member>name</member><member>kuerzel</member>'));
 });
@@ -45,7 +45,7 @@ it('getAbsences proxies to connector and returns AbsenceResponse', function () {
     $response = Vertec::getAbsences();
 
     expect($response)->toBeInstanceOf(AbsenceResponse::class)
-        ->and($response->dto()[0]->employeeId)->toBe('1958');
+        ->and($response->dto()[0]->userId)->toBe('1958');
 
     Saloon::assertSent(fn (Request $request) => str_contains((string) $request->body(), '<ocl>abwesenheit</ocl>'));
 });

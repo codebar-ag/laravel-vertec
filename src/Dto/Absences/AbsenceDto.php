@@ -12,16 +12,20 @@ use Illuminate\Support\Arr;
 class AbsenceDto
 {
     /**
-     * @param  string  $employeeId  Object id of the user the absence belongs to.
+     * @param  string  $userId  Object id of the user the absence belongs to.
+     * @param  string|null  $userAbbreviation  Abbreviation of that user; null when the absence belongs to a group.
      * @param  string|null  $typeId  Object id of the absence type; null when the absence has none.
      * @param  CarbonImmutable  $from  First day of the absence.
      * @param  CarbonImmutable|null  $to  Last day of the absence; null when it is a single day.
      * @param  int|null  $minutes  Minutes of an hourly absence; null when it covers whole days.
+     * @param  CarbonImmutable|null  $modifiedAt  When the absence was last changed.
+     * @param  array<string, string|null>  $customFields  The custom fields that were asked for, by name; null when a field is empty.
      * @param  array<string, mixed>  $values
      */
     public function __construct(
         public readonly string $id,
-        public readonly string $employeeId,
+        public readonly string $userId,
+        public readonly ?string $userAbbreviation,
         public readonly ?string $typeId,
         public readonly ?string $typeCode,
         public readonly ?string $typeName,
@@ -29,6 +33,8 @@ class AbsenceDto
         public readonly ?CarbonImmutable $to,
         public readonly ?int $minutes,
         public readonly bool $active,
+        public readonly ?CarbonImmutable $modifiedAt,
+        public readonly array $customFields,
         public readonly array $values,
     ) {}
 
@@ -41,7 +47,8 @@ class AbsenceDto
     {
         return new self(
             id: Value::string($data, 'objid'),
-            employeeId: Value::reference($data, ['user', 'bearbeiter']),
+            userId: Value::reference($data, ['user', 'bearbeiter']),
+            userAbbreviation: Value::nullableString($data, 'userAbbreviation'),
             typeId: Value::nullableReference($data, ['typelink', 'typLink']),
             typeCode: Value::nullableString($data, 'typeCode'),
             typeName: Value::nullableString($data, 'typeName'),
@@ -49,7 +56,9 @@ class AbsenceDto
             to: Value::nullableDate($data, 'bisDatum'),
             minutes: Value::nullableInt($data, 'minutenAbwesend'),
             active: Value::bool($data, 'aktiv'),
-            values: Arr::except($data, 'objid'),
+            modifiedAt: Value::nullableDateTime($data, 'modifiedDateTime'),
+            customFields: Value::customFields($data),
+            values: Arr::except($data, ['objid', Value::CUSTOM_FIELDS]),
         );
     }
 }

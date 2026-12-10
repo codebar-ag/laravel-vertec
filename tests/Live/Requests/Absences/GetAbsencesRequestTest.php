@@ -30,15 +30,15 @@ function filteredAbsenceIds(GetAbsencesDto $filter, Closure $matches): array
     return [$ids($response->dto()), $ids(array_filter(Vertec::getAbsences()->dto(), $matches))];
 }
 
-it('filters absences by employee', function () {
-    $employeeIds = collect(Vertec::getAbsences()->dto())->pluck('employeeId')->unique();
+it('filters absences by user', function () {
+    $userIds = collect(Vertec::getAbsences()->dto())->pluck('userId')->unique();
 
-    expect($employeeIds)->not->toBeEmpty();
+    expect($userIds)->not->toBeEmpty();
 
-    foreach ($employeeIds as $employeeId) {
+    foreach ($userIds as $userId) {
         [$filtered, $expected] = filteredAbsenceIds(
-            new GetAbsencesDto(employeeId: $employeeId),
-            fn ($absence) => $absence->employeeId === $employeeId,
+            new GetAbsencesDto(userId: $userId),
+            fn ($absence) => $absence->userId === $userId,
         );
 
         expect($filtered)->toBe($expected);

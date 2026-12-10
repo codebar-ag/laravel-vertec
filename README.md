@@ -5,7 +5,7 @@
 [![GitHub Tests](https://github.com/codebar-ag/laravel-vertec/actions/workflows/run-tests.yml/badge.svg?branch=main)](https://github.com/codebar-ag/laravel-vertec/actions/workflows/run-tests.yml)
 [![GitHub Code Style](https://github.com/codebar-ag/laravel-vertec/actions/workflows/fix-php-code-style-issues.yml/badge.svg?branch=main)](https://github.com/codebar-ag/laravel-vertec/actions/workflows/fix-php-code-style-issues.yml)
 
-This package reads employees, projects and absences from Vertec in your Laravel application, through the Vertec XML interface (`/xml`).
+This package reads users, projects and absences from Vertec in your Laravel application, through the Vertec XML interface (`/xml`).
 
 > **Read only:** the package only reads. It does not create, change or delete anything in Vertec.
 
@@ -21,10 +21,11 @@ The scope is deliberately small: it covers what we need today, and no further en
 - [Laravel Boost Skill](#-laravel-boost-skill)
 - [Usage](#-usage)
   - [Response Handling](#response-handling)
-  - [Employees](#employees)
+  - [Users](#users)
   - [Absences](#absences)
   - [Projects](#projects)
   - [Filtering](#filtering)
+  - [Custom Fields](#custom-fields)
 - [Testing](#-testing)
 - [Changelog](#-changelog)
 - [Contributing](#️-contributing)
@@ -75,7 +76,7 @@ php artisan boost:install
 
 The package uses the [Vertec XML interface](https://www.vertec.com/kb/vertec-xml-schnittstelle/). All methods are available via the `Vertec` facade and return a typed Response object.
 
-Vertec decides what is returned: every request runs with the rights of the user the API token belongs to, so you get the employees, absences and projects that user may see. The package adds no restriction of its own.
+Vertec decides what is returned: every request runs with the rights of the user the API token belongs to, so you get the users, absences and projects that user may see. The package adds no restriction of its own.
 
 ### Response Handling
 
@@ -96,16 +97,17 @@ A request has failed when the HTTP status is not successful or when Vertec answe
 
 The DTOs are typed after the Vertec class model: what every object has (the object id, and for an absence its user, first day and active flag) is never `null`. Should Vertec return an object without such a value, mapping it throws an `InvalidResponseException`.
 
-### Employees
+### Users
 
 ```php
-$response = Vertec::getEmployees();
-$employees = $response->dto(); // EmployeeDto[]
+$response = Vertec::getUsers();
+$users = $response->dto(); // UserDto[]
 
-$employees[0]->id;           // Vertec object id
-$employees[0]->name;
-$employees[0]->abbreviation; // Vertec member "kuerzel"
-$employees[0]->values;       // every returned member, as returned by Vertec
+$users[0]->id;           // Vertec object id
+$users[0]->name;
+$users[0]->abbreviation; // Vertec member "kuerzel"
+$users[0]->customFields; // the custom fields that were asked for, see "Custom Fields"
+$users[0]->values;       // every returned member, as returned by Vertec
 ```
 
 ### Absences
@@ -114,16 +116,19 @@ $employees[0]->values;       // every returned member, as returned by Vertec
 $response = Vertec::getAbsences();
 $absences = $response->dto(); // AbsenceDto[]
 
-$absences[0]->id;         // Vertec object id
-$absences[0]->employeeId; // object id of the user the absence belongs to, matches EmployeeDto::$id
-$absences[0]->typeId;     // object id of the absence type; null when the absence has none
-$absences[0]->typeCode;   // code of the absence type, for example "VAC"
-$absences[0]->typeName;   // name of the absence type in the language of the API user, for example "Ferien"
-$absences[0]->from;       // first day, CarbonImmutable
-$absences[0]->to;         // last day, CarbonImmutable; null when the absence is a single day
-$absences[0]->minutes;    // minutes of an hourly absence; null when the absence covers whole days
-$absences[0]->active;     // bool; inactive absences do not count in Vertec
-$absences[0]->values;     // every returned member, as returned by Vertec
+$absences[0]->id;               // Vertec object id
+$absences[0]->userId;           // object id of the user the absence belongs to, matches UserDto::$id
+$absences[0]->userAbbreviation; // abbreviation of that user; null when the absence belongs to a group
+$absences[0]->typeId;           // object id of the absence type; null when the absence has none
+$absences[0]->typeCode;         // code of the absence type, for example "VAC"
+$absences[0]->typeName;         // name of the absence type in the language of the API user, for example "Ferien"
+$absences[0]->from;             // first day, CarbonImmutable
+$absences[0]->to;               // last day, CarbonImmutable; null when the absence is a single day
+$absences[0]->minutes;          // minutes of an hourly absence; null when the absence covers whole days
+$absences[0]->active;           // bool; inactive absences do not count in Vertec
+$absences[0]->modifiedAt;       // last change, CarbonImmutable
+$absences[0]->customFields;     // the custom fields that were asked for, see "Custom Fields"
+$absences[0]->values;           // every returned member, as returned by Vertec
 ```
 
 ### Projects
@@ -132,11 +137,18 @@ $absences[0]->values;     // every returned member, as returned by Vertec
 $response = Vertec::getProjects();
 $projects = $response->dto(); // ProjectDto[]
 
-$projects[0]->id;          // Vertec object id
+$projects[0]->id;                  // Vertec object id
 $projects[0]->code;
-$projects[0]->description; // Vertec member "betreffend"
-$projects[0]->active;      // Vertec member "aktiv"; null when it is not set
-$projects[0]->values;      // every returned member, as returned by Vertec
+$projects[0]->regarding;           // Vertec member "betreffend"
+$projects[0]->description;         // Vertec member "beschrieb"
+$projects[0]->projectNumber;       // Vertec member "projektnummer", a number of its own next to the code
+$projects[0]->documentPath;        // Vertec member "dokPfad", the folder of the project's documents
+$projects[0]->managerId;           // object id of the project manager, matches UserDto::$id
+$projects[0]->managerAbbreviation; // abbreviation of the project manager
+$projects[0]->active;              // Vertec member "aktiv"; null when it is not set
+$projects[0]->modifiedAt;          // last change, CarbonImmutable
+$projects[0]->customFields;        // the custom fields that were asked for, see "Custom Fields"
+$projects[0]->values;              // every returned member, as returned by Vertec
 ```
 
 ### Filtering
@@ -145,12 +157,12 @@ Without an argument a method returns everything the API user may see. Pass a fil
 
 ```php
 use CodebarAg\Vertec\Dto\Absences\GetAbsencesDto;
-use CodebarAg\Vertec\Dto\Employees\GetEmployeesDto;
+use CodebarAg\Vertec\Dto\Users\GetUsersDto;
 use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
 
-// Vacation of one employee that touches the current month
+// Vacation of one user that touches the current month
 $response = Vertec::getAbsences(new GetAbsencesDto(
-    employeeId: '1958',                  // Vertec object id of the employee
+    userId: '1958',                      // Vertec object id of the user
     from: now()->startOfMonth(),         // absences that end on or after this day
     to: now()->endOfMonth(),             // absences that start on or before this day
     typeCode: 'VAC',                     // code of the absence type
@@ -160,16 +172,39 @@ $response = Vertec::getAbsences(new GetAbsencesDto(
 $response = Vertec::getProjects(new GetProjectsDto(
     active: true,                        // true: only active, false: only inactive
     code: 'RND-001',                     // the project with exactly this code
+    typeContains: 'JAG',                 // projects whose project type has this text in its designation
+    modifiedSince: now()->subHours(2),   // projects that were changed at or after this point in time
 ));
 
-$response = Vertec::getEmployees(new GetEmployeesDto(
+$response = Vertec::getUsers(new GetUsersDto(
     active: true,                        // true: only active, false: only inactive
 ));
 ```
 
 `from` and `to` take any `DateTimeInterface` (Carbon included); only the day is used. An absence matches when it overlaps the period, so an absence from 28 November to 3 December is found with `from` 1 December.
 
+`typeContains` tells upper and lower case apart; `%` and `_` in it are wildcards of Vertec. `modifiedSince` is sent with the day and time it holds, without converting the time zone, so pass it in the time zone of your Vertec instance.
+
 The filter values are checked before they are sent: an object id must consist of digits, and a text must not contain a single quote. Otherwise an `InvalidArgumentException` is thrown.
+
+### Custom Fields
+
+Users, absences and projects can all carry custom fields (Zusatzfelder) in Vertec. Name the ones you need in the DTO you pass to the method; they are read for every returned object and come back in `customFields`, keyed by the name you asked for.
+
+```php
+use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
+
+$response = Vertec::getProjects(new GetProjectsDto(
+    active: true,
+    customFields: ['Proj_Gemeinde'],     // names of the custom fields in Vertec
+));
+
+$response->dto()[0]->customFields['Proj_Gemeinde']; // ?string
+```
+
+`GetUsersDto` and `GetAbsencesDto` take `customFields` the same way.
+
+Every value is the text Vertec returns for the field, whatever type the field has (`zusatzfeldAsString`); a field without a value is `null`. Converting a number, a date or a flag is up to you. Custom fields are only read: they cannot be used to filter. A name must not contain a single quote.
 
 ## 🧪 Testing
 
@@ -194,7 +229,7 @@ The fixtures in `tests/Fixtures/Saloon` are recorded from a real Vertec instance
 composer fixtures:record
 ```
 
-The answers in `tests/Fixtures/Saloon/Errors` (a Vertec fault and a rejected API token) are real answers too, but they are kept as they are and not recorded again. Only the first three objects of every answer are stored, and names of employees and projects are replaced by placeholders (see `tests/Support/VertecFixture.php`). The run that records reports failing tests, because it asserts against the answer of the instance; run `composer test` afterwards and adapt the expected values.
+The answers in `tests/Fixtures/Saloon/Errors` (a Vertec fault and a rejected API token) are real answers too, but they are kept as they are and not recorded again. Only the first three objects of every answer are stored, and names of users and projects are replaced by placeholders (see `tests/Support/VertecFixture.php`). The run that records reports failing tests, because it asserts against the answer of the instance; run `composer test` afterwards and adapt the expected values.
 
 Alternatively, add them to `.env.testing` in the project root.
 

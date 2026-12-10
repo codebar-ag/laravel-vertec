@@ -62,3 +62,16 @@ it('builds the conditions for a day and for a member without a value', function 
         ->and(Ocl::whereOnOrAfter('datum', null))->toBeNull()
         ->and(Ocl::whereEmpty('bisDatum'))->toBe("bisDatum.asString = ''");
 });
+
+it('writes a point in time as the day number of Vertec', function (string $dateTime, string $expected) {
+    expect(Ocl::dateTime(new DateTimeImmutable($dateTime)))->toBe($expected);
+})->with([
+    ['1899-12-30 00:00:00', '0.000000'],
+    ['2026-12-10 00:00:00', '46366.000000'],
+    ['2026-12-10 18:00:00', '46366.750000'],
+    ['2026-12-10 18:00:00 +09:00', '46366.750000'],
+]);
+
+it('reads a custom field as a text', function () {
+    expect(Ocl::customField('Proj_Gemeinde'))->toBe("zusatzfeldAsString('Proj_Gemeinde')");
+});

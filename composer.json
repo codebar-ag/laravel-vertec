@@ -53,7 +53,7 @@
         "test:live": "vendor/bin/pest --no-coverage --group=live",
         "fixtures:record": [
             "@putenv RECORD_FIXTURES=true",
-            "rm -rf tests/Fixtures/Saloon/Absences tests/Fixtures/Saloon/Employees tests/Fixtures/Saloon/Projects",
+            "rm -rf tests/Fixtures/Saloon/Absences tests/Fixtures/Saloon/Users tests/Fixtures/Saloon/Projects",
             "vendor/bin/pest --no-coverage --exclude-group=live"
         ]
     },

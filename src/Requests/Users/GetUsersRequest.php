@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace CodebarAg\Vertec\Requests\Employees;
+namespace CodebarAg\Vertec\Requests\Users;
 
-use CodebarAg\Vertec\Dto\Employees\GetEmployeesDto;
+use CodebarAg\Vertec\Dto\Users\GetUsersDto;
 use CodebarAg\Vertec\Requests\QueryRequest;
 use CodebarAg\Vertec\Support\Ocl;
 
-class GetEmployeesRequest extends QueryRequest
+class GetUsersRequest extends QueryRequest
 {
-    public function __construct(protected readonly GetEmployeesDto $filter = new GetEmployeesDto) {}
+    public function __construct(protected readonly GetUsersDto $filter = new GetUsersDto) {}
 
     protected function ocl(): string
     {
@@ -23,5 +23,11 @@ class GetEmployeesRequest extends QueryRequest
     protected function members(): array
     {
         return ['name', 'kuerzel'];
+    }
+
+    /** @return array<int, string> */
+    public function customFields(): array
+    {
+        return array_values(array_unique($this->filter->customFields));
     }
 }

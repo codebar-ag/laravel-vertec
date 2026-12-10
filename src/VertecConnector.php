@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace CodebarAg\Vertec;
 
 use CodebarAg\Vertec\Dto\Absences\GetAbsencesDto;
-use CodebarAg\Vertec\Dto\Employees\GetEmployeesDto;
 use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
+use CodebarAg\Vertec\Dto\Users\GetUsersDto;
 use CodebarAg\Vertec\Requests\Absences\GetAbsencesRequest;
-use CodebarAg\Vertec\Requests\Employees\GetEmployeesRequest;
 use CodebarAg\Vertec\Requests\Projects\GetProjectsRequest;
+use CodebarAg\Vertec\Requests\Users\GetUsersRequest;
 use CodebarAg\Vertec\Responses\Absences\AbsenceResponse;
-use CodebarAg\Vertec\Responses\Employees\EmployeeResponse;
 use CodebarAg\Vertec\Responses\Projects\ProjectResponse;
+use CodebarAg\Vertec\Responses\Users\UserResponse;
 use Saloon\Http\Auth\TokenAuthenticator;
 use Saloon\Http\Connector;
 
@@ -39,10 +39,10 @@ class VertecConnector extends Connector
         );
     }
 
-    public function getEmployees(?GetEmployeesDto $filter = null): EmployeeResponse
+    public function getUsers(?GetUsersDto $filter = null): UserResponse
     {
-        return EmployeeResponse::collectionFromResponse(
-            $this->send(new GetEmployeesRequest($filter ?? new GetEmployeesDto))
+        return UserResponse::collectionFromResponse(
+            $this->send(new GetUsersRequest($filter ?? new GetUsersDto))
         );
     }
 

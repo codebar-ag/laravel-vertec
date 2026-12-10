@@ -25,10 +25,15 @@ class VertecFixture extends Fixture
      * @var array<string, string>
      */
     private const array PLACEHOLDERS = [
-        'name' => 'Employee %d',
+        'name' => 'User %d',
         'kuerzel' => 'E%d',
         'code' => 'PROJECT-%d',
         'betreffend' => 'Project %d',
+        'beschrieb' => 'Description %d',
+        'projektnummer' => 'NUMBER-%d',
+        'dokPfad' => 'P:\\Projects\\%d',
+        'managerAbbreviation' => 'E%d',
+        'userAbbreviation' => 'E%d',
     ];
 
     protected function beforeSave(RecordedResponse $recordedResponse): RecordedResponse

@@ -29,10 +29,14 @@ it('maps all fields from response', function () {
         'bisDatum' => '2026-12-11',
         'minutenAbwesend' => '240',
         'aktiv' => '1',
+        'userAbbreviation' => 'MMU',
+        'modifiedDateTime' => '2026-12-01T08:15:00',
     ]);
 
     expect($dto->id)->toBe('4712')
-        ->and($dto->employeeId)->toBe('301')
+        ->and($dto->userId)->toBe('301')
+        ->and($dto->userAbbreviation)->toBe('MMU')
+        ->and($dto->modifiedAt?->toDateTimeString())->toBe('2026-12-01 08:15:00')
         ->and($dto->typeId)->toBe('218')
         ->and($dto->typeCode)->toBe('VAC')
         ->and($dto->typeName)->toBe('Ferien')
@@ -63,10 +67,10 @@ it('maps the active flag', function (string $aktiv, bool $expected) {
     ['N', false],
 ]);
 
-it('reads the employee from the German member name and from an object list', function () {
+it('reads the user from the German member name and from an object list', function () {
     $data = Arr::except(absenceData(['bearbeiter' => ['objlist' => ['objref' => '302']]]), 'user');
 
-    expect(AbsenceDto::fromResponse($data)->employeeId)->toBe('302');
+    expect(AbsenceDto::fromResponse($data)->userId)->toBe('302');
 });
 
 it('requires the members every absence has', function (string $key) {

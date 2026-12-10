@@ -24,7 +24,7 @@ it('collectionFromResponse returns an array of AbsenceDto on success', function 
         ->and($response->dto())->toBeArray()->toHaveCount(3)
         ->and($response->dto()[0])->toBeInstanceOf(AbsenceDto::class)
         ->and($response->dto()[0]->id)->toBe('1871')
-        ->and($response->dto()[0]->employeeId)->toBe('1958')
+        ->and($response->dto()[0]->userId)->toBe('1958')
         ->and($response->dto()[0]->typeId)->toBe('218')
         ->and($response->dto()[0]->typeCode)->toBe('VAC')
         ->and($response->dto()[0]->typeName)->toBe('Ferien')
