@@ -223,6 +223,10 @@ do {
 
 `GetUsersDto` and `GetAbsencesDto` take `limit` and `offset` in the same way. A page after the last object is empty. An `offset` needs a `limit`, and a `limit` below 1 or an `offset` below 0 throws an `InvalidArgumentException`.
 
+### German Vertec instances
+
+A Vertec instance that still names its model in German answers with the German member names (`bearbeiter`, `projektleiter`), also when it is asked with the English ones. The package reads both, so the DTOs and the keys of `values` are the same on every instance.
+
 The filter values are checked before they are sent: an object id must consist of digits, and a text must not be empty or contain a single quote. Otherwise an `InvalidArgumentException` is thrown.
 
 ### Custom Fields

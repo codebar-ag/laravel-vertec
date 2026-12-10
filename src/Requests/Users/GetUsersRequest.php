@@ -19,10 +19,13 @@ class GetUsersRequest extends QueryRequest
         ]);
     }
 
-    /** @return array<int, string> */
+    /** @return array<string, string> */
     protected function members(): array
     {
-        return ['name', 'abbreviation'];
+        return [
+            'name' => 'name',
+            'abbreviation' => 'kuerzel',
+        ];
     }
 
     public function limit(): ?int

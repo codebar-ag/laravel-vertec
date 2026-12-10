@@ -44,11 +44,19 @@ class GetAbsencesRequest extends QueryRequest
     /**
      * The members are asked for by their English names: user, type, first day, last day, minutes absent, active, last change.
      *
-     * @return array<int, string>
+     * @return array<string, string>
      */
     protected function members(): array
     {
-        return ['user', 'typelink', 'entryDate', 'endDate', 'minutesAbsent', 'active', 'modifiedDateTime'];
+        return [
+            'user' => 'bearbeiter',
+            'typelink' => 'typlink',
+            'entryDate' => 'datum',
+            'endDate' => 'bisDatum',
+            'minutesAbsent' => 'minutenAbwesend',
+            'active' => 'aktiv',
+            'modifiedDateTime' => 'modifiedDateTime',
+        ];
     }
 
     public function limit(): ?int

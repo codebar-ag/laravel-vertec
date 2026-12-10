@@ -28,8 +28,27 @@ abstract class QueryRequest extends Request implements HasBody
     /** The objects that are asked for, before they are cut to a page. */
     abstract protected function ocl(): string;
 
-    /** @return array<int, string> */
+    /**
+     * The members that are read for every object: the English name of each member, with its German name.
+     *
+     * A member is asked for by its English name. A Vertec instance that still names its model in German
+     * understands that name, but returns the value under the German name, see germanNames().
+     *
+     * @return array<string, string>
+     */
     abstract protected function members(): array;
+
+    /**
+     * The German names of the members that are asked for, in lower case, with the English name each stands for.
+     *
+     * @return array<string, string>
+     */
+    public function germanNames(): array
+    {
+        return collect($this->members())
+            ->mapWithKeys(fn (string $german, string $english): array => [strtolower($german) => $english])
+            ->all();
+    }
 
     /** The number of objects that are asked for at most. Null: all of them. */
     public function limit(): ?int
@@ -72,7 +91,7 @@ abstract class QueryRequest extends Request implements HasBody
 
     private function memberElements(): string
     {
-        return collect($this->members())
+        return collect(array_keys($this->members()))
             ->map(fn (string $member): string => Xml::element('member', $member))
             ->implode('');
     }

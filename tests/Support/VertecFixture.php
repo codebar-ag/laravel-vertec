@@ -46,8 +46,24 @@ class VertecFixture extends Fixture
         'minutesAbsent' => '240',
     ];
 
+    /**
+     * The German names of the members above, in lower case: an instance that names its model in German returns those.
+     *
+     * @var array<string, string>
+     */
+    private const array GERMAN_NAMES = [
+        'kuerzel' => 'abbreviation',
+        'betreffend' => 'regarding',
+        'beschrieb' => 'description',
+        'projektnummer' => 'projectnumber',
+        'dokpfad' => 'docPath',
+        'datum' => 'entryDate',
+        'bisdatum' => 'endDate',
+        'minutenabwesend' => 'minutesAbsent',
+    ];
+
     /** Members that are kept as they are: flags, and the object id, which is numbered anew. */
-    private const array KEPT = ['objid', 'active', 'userIsUser'];
+    private const array KEPT = ['objid', 'active', 'aktiv', 'userIsUser'];
 
     /** The placeholder of a member the fixture does not know. */
     private const string UNKNOWN_PLACEHOLDER = 'Value %d';
@@ -147,7 +163,7 @@ class VertecFixture extends Fixture
                 continue;
             }
 
-            $name = $member->localName ?? '';
+            $name = self::GERMAN_NAMES[strtolower($member->localName ?? '')] ?? $member->localName ?? '';
             $placeholder = self::PLACEHOLDERS[$name] ?? self::UNKNOWN_PLACEHOLDER;
 
             if (preg_match('/^'.QueryRequest::CUSTOM_FIELD_ALIAS.'\\d+$/', $name) === 1) {

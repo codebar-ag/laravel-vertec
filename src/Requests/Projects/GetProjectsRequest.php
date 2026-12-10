@@ -26,11 +26,21 @@ class GetProjectsRequest extends QueryRequest
      * The members are asked for by their English names: code, regarding, description, project number, document path,
      * project manager, project type, active, last change.
      *
-     * @return array<int, string>
+     * @return array<string, string>
      */
     protected function members(): array
     {
-        return ['code', 'regarding', 'description', 'projectnumber', 'docPath', 'projectmanager', 'type', 'active', 'modifiedDateTime'];
+        return [
+            'code' => 'code',
+            'regarding' => 'betreffend',
+            'description' => 'beschrieb',
+            'projectnumber' => 'projektnummer',
+            'docPath' => 'dokPfad',
+            'projectmanager' => 'projektleiter',
+            'type' => 'typ',
+            'active' => 'aktiv',
+            'modifiedDateTime' => 'modifiedDateTime',
+        ];
     }
 
     public function limit(): ?int

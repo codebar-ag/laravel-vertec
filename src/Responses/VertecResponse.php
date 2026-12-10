@@ -83,11 +83,33 @@ abstract readonly class VertecResponse
             $values = $this->values($object);
 
             if (is_array($values)) {
-                $objects[] = $this->withCustomFields($values);
+                $objects[] = $this->withCustomFields($this->withEnglishNames($values));
             }
         }
 
         return $objects;
+    }
+
+    /**
+     * Puts every member under its English name.
+     *
+     * A Vertec instance that still names its model in German returns a member under its German name,
+     * whichever name it was asked for by. Upper and lower case of a name are not told apart, as in Vertec.
+     *
+     * @param  array<string, mixed>  $values
+     * @return array<string, mixed>
+     */
+    private function withEnglishNames(array $values): array
+    {
+        $request = $this->response->getRequest();
+        $germanNames = $request instanceof QueryRequest ? $request->germanNames() : [];
+        $named = [];
+
+        foreach ($values as $name => $value) {
+            $named[$germanNames[strtolower($name)] ?? $name] = $value;
+        }
+
+        return $named;
     }
 
     /**
