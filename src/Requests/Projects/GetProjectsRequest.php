@@ -14,34 +14,36 @@ class GetProjectsRequest extends QueryRequest
 
     protected function ocl(): string
     {
-        return Ocl::select('projekt', [
-            Ocl::whereFlag('aktiv', $this->filter->active),
+        return Ocl::select('project', [
+            Ocl::whereFlag('active', $this->filter->active),
             Ocl::whereString('code', $this->filter->code),
-            Ocl::whereContains('typ.bezeichnung', $this->filter->typeContains),
+            Ocl::whereContains('type.designation', $this->filter->typeContains),
             Ocl::whereAtOrAfter('modifiedDateTime', $this->filter->modifiedSince),
         ]);
     }
 
     /**
-     * Vertec names the members in German: code, regarding, description, project number, document path,
-     * project manager, active, last change.
+     * The members are asked for by their English names: code, regarding, description, project number, document path,
+     * project manager, project type, active, last change.
      *
      * @return array<int, string>
      */
     protected function members(): array
     {
-        return ['code', 'betreffend', 'beschrieb', 'projektnummer', 'dokPfad', 'projektleiter', 'aktiv', 'modifiedDateTime'];
+        return ['code', 'regarding', 'description', 'projectnumber', 'docPath', 'projectmanager', 'type', 'active', 'modifiedDateTime'];
     }
 
     /**
-     * The project manager member only returns the id of the user, so the abbreviation is asked for on top.
+     * The project manager and the project type members only return an object id, so the abbreviation of the
+     * manager and the designation of the type are asked for on top.
      *
      * @return array<string, string>
      */
     protected function expressions(): array
     {
         return [
-            'managerAbbreviation' => 'projektleiter.kuerzel',
+            'managerAbbreviation' => 'projectmanager.abbreviation',
+            'typeName' => 'type.designation',
         ];
     }
 

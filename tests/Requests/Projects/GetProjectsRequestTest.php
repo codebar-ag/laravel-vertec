@@ -18,9 +18,10 @@ it('uses the POST method', function () {
 it('queries all objects with their members', function () {
     expect((string) (new GetProjectsRequest)->body())->toBe(
         '<Envelope><Body><Query>'
-        .'<Selection><ocl>projekt</ocl></Selection>'
-        .'<Resultdef><member>code</member><member>betreffend</member><member>beschrieb</member><member>projektnummer</member><member>dokPfad</member><member>projektleiter</member><member>aktiv</member><member>modifiedDateTime</member>'
-        .'<expression><alias>managerAbbreviation</alias><ocl>projektleiter.kuerzel</ocl></expression></Resultdef>'
+        .'<Selection><ocl>project</ocl></Selection>'
+        .'<Resultdef><member>code</member><member>regarding</member><member>description</member><member>projectnumber</member><member>docPath</member><member>projectmanager</member><member>type</member><member>active</member><member>modifiedDateTime</member>'
+        .'<expression><alias>managerAbbreviation</alias><ocl>projectmanager.abbreviation</ocl></expression>'
+        .'<expression><alias>typeName</alias><ocl>type.designation</ocl></expression></Resultdef>'
         .'</Query></Body></Envelope>'
     );
 });
@@ -43,24 +44,25 @@ it('filters the projects', function (GetProjectsDto $filter, string $ocl) {
     expect((string) (new GetProjectsRequest($filter))->body())
         ->toContain('<Selection><ocl>'.htmlspecialchars($ocl, ENT_XML1 | ENT_QUOTES).'</ocl></Selection>');
 })->with([
-    'no filter' => [fn () => new GetProjectsDto, 'projekt'],
-    'active' => [fn () => new GetProjectsDto(active: true), 'projekt->select((aktiv))'],
-    'inactive' => [fn () => new GetProjectsDto(active: false), 'projekt->select((not aktiv))'],
-    'code' => [fn () => new GetProjectsDto(code: 'RND-001'), "projekt->select((code = 'RND-001'))"],
-    'type' => [fn () => new GetProjectsDto(typeContains: 'JAG'), "projekt->select((typ.bezeichnung->sqlLike('%JAG%')))"],
-    'modified since' => [fn () => new GetProjectsDto(modifiedSince: new DateTimeImmutable('2026-12-10 12:00:00')), 'projekt->select((modifiedDateTime->dateToFloat >= 46366.500000))'],
-    'active and type' => [fn () => new GetProjectsDto(active: true, typeContains: 'JAG'), "projekt->select((aktiv) and (typ.bezeichnung->sqlLike('%JAG%')))"],
+    'no filter' => [fn () => new GetProjectsDto, 'project'],
+    'active' => [fn () => new GetProjectsDto(active: true), 'project->select((active))'],
+    'inactive' => [fn () => new GetProjectsDto(active: false), 'project->select((not active))'],
+    'code' => [fn () => new GetProjectsDto(code: 'RND-001'), "project->select((code = 'RND-001'))"],
+    'type' => [fn () => new GetProjectsDto(typeContains: 'Prod'), "project->select((type.designation->sqlLike('%Prod%')))"],
+    'modified since' => [fn () => new GetProjectsDto(modifiedSince: new DateTimeImmutable('2026-12-10 12:00:00')), 'project->select((modifiedDateTime->dateToFloat >= 46366.500000))'],
+    'active and type' => [fn () => new GetProjectsDto(active: true, typeContains: 'Prod'), "project->select((active) and (type.designation->sqlLike('%Prod%')))"],
 ]);
 
 it('asks for custom fields', function () {
-    $request = new GetProjectsRequest(new GetProjectsDto(customFields: ['Proj_Gemeinde', 'code', 'Proj_Gemeinde']));
+    $request = new GetProjectsRequest(new GetProjectsDto(customFields: ['Proj_Category', 'code', 'Proj_Category']));
 
-    expect($request->customFields())->toBe(['Proj_Gemeinde', 'code'])
+    expect($request->customFields())->toBe(['Proj_Category', 'code'])
         ->and((string) $request->body())->toContain(
-            '<Resultdef><member>code</member><member>betreffend</member><member>beschrieb</member><member>projektnummer</member><member>dokPfad</member><member>projektleiter</member><member>aktiv</member><member>modifiedDateTime</member>'
-        .'<expression><alias>managerAbbreviation</alias><ocl>projektleiter.kuerzel</ocl></expression>'
-            .'<expression><alias>customField0</alias><ocl>zusatzfeldAsString(&apos;Proj_Gemeinde&apos;)</ocl></expression>'
-            .'<expression><alias>customField1</alias><ocl>zusatzfeldAsString(&apos;code&apos;)</ocl></expression>'
+            '<Resultdef><member>code</member><member>regarding</member><member>description</member><member>projectnumber</member><member>docPath</member><member>projectmanager</member><member>type</member><member>active</member><member>modifiedDateTime</member>'
+        .'<expression><alias>managerAbbreviation</alias><ocl>projectmanager.abbreviation</ocl></expression>'
+        .'<expression><alias>typeName</alias><ocl>type.designation</ocl></expression>'
+            .'<expression><alias>customField0</alias><ocl>customFieldAsString(&apos;Proj_Category&apos;)</ocl></expression>'
+            .'<expression><alias>customField1</alias><ocl>customFieldAsString(&apos;code&apos;)</ocl></expression>'
             .'</Resultdef>'
         );
 });

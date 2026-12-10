@@ -25,7 +25,7 @@ it('getUsers proxies to connector and returns UserResponse', function () {
     expect($response)->toBeInstanceOf(UserResponse::class)
         ->and($response->dto()[1]->name)->toBe('User 2');
 
-    Saloon::assertSent(fn (Request $request) => str_contains((string) $request->body(), '<member>name</member><member>kuerzel</member>'));
+    Saloon::assertSent(fn (Request $request) => str_contains((string) $request->body(), '<member>name</member><member>abbreviation</member>'));
 });
 
 it('getProjects proxies to connector and returns ProjectResponse', function () {
@@ -36,7 +36,7 @@ it('getProjects proxies to connector and returns ProjectResponse', function () {
     expect($response)->toBeInstanceOf(ProjectResponse::class)
         ->and($response->dto()[0]->code)->toBe('PROJECT-1');
 
-    Saloon::assertSent(fn (Request $request) => str_contains((string) $request->body(), '<ocl>projekt</ocl>'));
+    Saloon::assertSent(fn (Request $request) => str_contains((string) $request->body(), '<ocl>project</ocl>'));
 });
 
 it('getAbsences proxies to connector and returns AbsenceResponse', function () {
@@ -45,9 +45,9 @@ it('getAbsences proxies to connector and returns AbsenceResponse', function () {
     $response = Vertec::getAbsences();
 
     expect($response)->toBeInstanceOf(AbsenceResponse::class)
-        ->and($response->dto()[0]->userId)->toBe('1958');
+        ->and($response->dto()[0]->userId)->toBe('103');
 
-    Saloon::assertSent(fn (Request $request) => str_contains((string) $request->body(), '<ocl>abwesenheit</ocl>'));
+    Saloon::assertSent(fn (Request $request) => str_contains((string) $request->body(), '<ocl>absence</ocl>'));
 });
 
 it('passes the filter on to the request', function () {
@@ -55,5 +55,5 @@ it('passes the filter on to the request', function () {
 
     Vertec::getProjects(new GetProjectsDto(active: true));
 
-    Saloon::assertSent(fn (Request $request) => str_contains((string) $request->body(), '<ocl>projekt-&gt;select((aktiv))</ocl>'));
+    Saloon::assertSent(fn (Request $request) => str_contains((string) $request->body(), '<ocl>project-&gt;select((active))</ocl>'));
 });

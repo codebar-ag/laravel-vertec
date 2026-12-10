@@ -59,6 +59,16 @@ it('can filter projects by the last change and by the project type', function ()
     expect($response->error())->toBeNull()
         ->and($response->dto())->toBe([]);
 
+    $typeName = $all->whereNotNull('typeName')->first()?->typeName;
+
+    $part = mb_substr($typeName, 1);
+
+    $response = Vertec::getProjects(new GetProjectsDto(typeContains: $part));
+
+    expect($response->error())->toBeNull()
+        ->and($response->dto())->not->toBeEmpty()
+        ->toHaveCount($all->filter(fn (ProjectDto $project): bool => str_contains((string) $project->typeName, $part))->count());
+
     $response = Vertec::getProjects(new GetProjectsDto(typeContains: 'no project type is named like this'));
 
     expect($response->error())->toBeNull()

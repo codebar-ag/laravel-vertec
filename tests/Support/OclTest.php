@@ -3,11 +3,11 @@
 use CodebarAg\Vertec\Support\Ocl;
 
 it('selects all objects of a class without conditions', function () {
-    expect(Ocl::select('projekt', []))->toBe('projekt');
+    expect(Ocl::select('project', []))->toBe('project');
 });
 
 it('combines the conditions with and', function () {
-    expect(Ocl::select('projekt', ['aktiv', "code = 'A'"]))->toBe("projekt->select((aktiv) and (code = 'A'))");
+    expect(Ocl::select('project', ['active', "code = 'A'"]))->toBe("project->select((active) and (code = 'A'))");
 });
 
 it('encodes a date', function () {
@@ -15,12 +15,12 @@ it('encodes a date', function () {
 });
 
 it('accepts an object id of digits only', function () {
-    expect(Ocl::id('1958'))->toBe('1958');
+    expect(Ocl::id('1001'))->toBe('1001');
 });
 
 it('rejects an object id that is not a number', function (string $id) {
     Ocl::id($id);
-})->with(['', '1958 or true', '-1', '1.5'])->throws(InvalidArgumentException::class);
+})->with(['', '1001 or true', '-1', '1.5'])->throws(InvalidArgumentException::class);
 
 it('quotes a text', function () {
     expect(Ocl::string('RND-001'))->toBe("'RND-001'");
@@ -31,36 +31,38 @@ it('rejects a text that could leave its quotes', function (string $text) {
 })->with(["A' or true or code = 'B", "line\nbreak"])->throws(InvalidArgumentException::class);
 
 it('leaves out the conditions of filters that are not set', function () {
-    expect(Ocl::select('projekt', [null, 'aktiv', null]))->toBe('projekt->select((aktiv))')
-        ->and(Ocl::select('projekt', [null]))->toBe('projekt');
+    expect(Ocl::select('project', [null, 'active', null]))->toBe('project->select((active))')
+        ->and(Ocl::select('project', [null]))->toBe('project');
 });
 
 it('builds a condition for a filter that is set', function () {
-    expect(Ocl::whereId('bearbeiter.objid', '1958'))->toBe('bearbeiter.objid = 1958')
+    expect(Ocl::whereId('user.objid', '1001'))->toBe('user.objid = 1001')
         ->and(Ocl::whereString('code', 'RND-001'))->toBe("code = 'RND-001'")
-        ->and(Ocl::whereOnOrBefore('datum', new DateTimeImmutable('2026-12-31')))->toBe('datum <= encodeDate(2026,12,31)')
-        ->and(Ocl::whereFlag('aktiv', true))->toBe('aktiv')
-        ->and(Ocl::whereFlag('aktiv', false))->toBe('not aktiv');
+        ->and(Ocl::whereContains('type.designation', 'Prod'))->toBe("type.designation->sqlLike('%Prod%')")
+        ->and(Ocl::whereOnOrBefore('entryDate', new DateTimeImmutable('2026-12-31')))->toBe('entryDate <= encodeDate(2026,12,31)')
+        ->and(Ocl::whereFlag('active', true))->toBe('active')
+        ->and(Ocl::whereFlag('active', false))->toBe('not active');
 });
 
 it('builds no condition for a filter that is not set', function () {
-    expect(Ocl::whereId('bearbeiter.objid', null))->toBeNull()
+    expect(Ocl::whereId('user.objid', null))->toBeNull()
         ->and(Ocl::whereString('code', null))->toBeNull()
-        ->and(Ocl::whereOnOrBefore('datum', null))->toBeNull()
-        ->and(Ocl::whereFlag('aktiv', null))->toBeNull();
+        ->and(Ocl::whereContains('type.designation', null))->toBeNull()
+        ->and(Ocl::whereOnOrBefore('entryDate', null))->toBeNull()
+        ->and(Ocl::whereFlag('active', null))->toBeNull();
 });
 
 it('combines conditions with and or with or, each in its own brackets', function () {
-    expect(Ocl::allOf('aktiv', null, "code = 'A'"))->toBe("(aktiv) and (code = 'A')")
-        ->and(Ocl::anyOf('aktiv', Ocl::allOf('a', 'b')))->toBe('(aktiv) or ((a) and (b))')
+    expect(Ocl::allOf('active', null, "code = 'A'"))->toBe("(active) and (code = 'A')")
+        ->and(Ocl::anyOf('active', Ocl::allOf('a', 'b')))->toBe('(active) or ((a) and (b))')
         ->and(Ocl::allOf(null))->toBeNull()
         ->and(Ocl::anyOf())->toBeNull();
 });
 
 it('builds the conditions for a day and for a member without a value', function () {
-    expect(Ocl::whereOnOrAfter('datum', new DateTimeImmutable('2026-12-01')))->toBe('datum >= encodeDate(2026,12,1)')
-        ->and(Ocl::whereOnOrAfter('datum', null))->toBeNull()
-        ->and(Ocl::whereEmpty('bisDatum'))->toBe("bisDatum.asString = ''");
+    expect(Ocl::whereOnOrAfter('entryDate', new DateTimeImmutable('2026-12-01')))->toBe('entryDate >= encodeDate(2026,12,1)')
+        ->and(Ocl::whereOnOrAfter('entryDate', null))->toBeNull()
+        ->and(Ocl::whereEmpty('endDate'))->toBe("endDate.asString = ''");
 });
 
 it('writes a point in time as the day number of Vertec', function (string $dateTime, string $expected) {
@@ -69,9 +71,32 @@ it('writes a point in time as the day number of Vertec', function (string $dateT
     ['1899-12-30 00:00:00', '0.000000'],
     ['2026-12-10 00:00:00', '46366.000000'],
     ['2026-12-10 18:00:00', '46366.750000'],
-    ['2026-12-10 18:00:00 +09:00', '46366.750000'],
 ]);
 
+it('rounds the time of day down, so that the number never lies after its second', function () {
+    // 15:42:16 is 0.65435185… of a day; rounded up to 0.654352 a change in that very second would be missed.
+    expect(Ocl::dateTime(new DateTimeImmutable('2026-12-08 15:42:16')))->toBe('46364.654351');
+});
+
+it('converts a point in time to the time zone of the Vertec instance', function () {
+    config()->set('vertec.timezone', 'Europe/Zurich');
+
+    expect(Ocl::dateTime(new DateTimeImmutable('2026-12-10 17:00:00 UTC')))->toBe('46366.750000')
+        ->and(Ocl::dateTime(new DateTimeImmutable('2026-12-10 18:00:00 Europe/Zurich')))->toBe('46366.750000');
+});
+
+it('converts a point in time to the time zone of the application when none is configured', function () {
+    expect(Ocl::dateTime(new DateTimeImmutable('2026-12-10 18:00:00 +09:00')))->toBe('46366.375000');
+});
+
+it('rejects an empty filter text', function () {
+    Ocl::whereString('code', '');
+})->throws(InvalidArgumentException::class);
+
+it('rejects an empty text to search for', function () {
+    Ocl::whereContains('type.designation', '');
+})->throws(InvalidArgumentException::class);
+
 it('reads a custom field as a text', function () {
-    expect(Ocl::customField('Proj_Gemeinde'))->toBe("zusatzfeldAsString('Proj_Gemeinde')");
+    expect(Ocl::customField('Proj_Category'))->toBe("customFieldAsString('Proj_Category')");
 });

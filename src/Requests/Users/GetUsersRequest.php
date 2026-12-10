@@ -14,15 +14,15 @@ class GetUsersRequest extends QueryRequest
 
     protected function ocl(): string
     {
-        return Ocl::select('projektbearbeiter', [
-            Ocl::whereFlag('aktiv', $this->filter->active),
+        return Ocl::select('user', [
+            Ocl::whereFlag('active', $this->filter->active),
         ]);
     }
 
     /** @return array<int, string> */
     protected function members(): array
     {
-        return ['name', 'kuerzel'];
+        return ['name', 'abbreviation'];
     }
 
     /** @return array<int, string> */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CodebarAg\Vertec\Support;
 
+use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Support\Arr;
 use InvalidArgumentException;
@@ -44,41 +45,78 @@ final class Ocl
     /** The member is the object with this id. Null when no id is given. */
     public static function whereId(string $member, ?string $id): ?string
     {
-        return $id === null ? null : $member.' = '.self::id($id);
+        if ($id === null) {
+            return null;
+        }
+
+        return sprintf('%s = %s', $member, self::id($id));
     }
 
-    /** The member is exactly this text. Null when no text is given. */
+    /**
+     * The member is exactly this text. Null when no text is given.
+     *
+     * An empty text is rejected: a member without a value is not equal to '' in Vertec, so it would find nothing.
+     */
     public static function whereString(string $member, ?string $value): ?string
     {
-        return $value === null ? null : $member.' = '.self::string($value);
-    }
+        if ($value === null) {
+            return null;
+        }
 
-    /** The member is on or before this day. Null when no day is given. */
-    public static function whereOnOrBefore(string $member, ?DateTimeInterface $date): ?string
-    {
-        return $date === null ? null : $member.' <= '.self::date($date);
-    }
+        if ($value === '') {
+            throw new InvalidArgumentException('A filter text must not be empty, pass null to leave the filter out.');
+        }
 
-    /** The member is on or after this day. Null when no day is given. */
-    public static function whereOnOrAfter(string $member, ?DateTimeInterface $date): ?string
-    {
-        return $date === null ? null : $member.' >= '.self::date($date);
+        return sprintf('%s = %s', $member, self::string($value));
     }
 
     /**
      * The text member contains this text, upper and lower case are told apart. Null when no text is given.
      *
      * "%" (any text) and "_" (any single character) in the text are wildcards of Vertec.
+     * An empty text is rejected: it would find every object whose member has a value.
      */
     public static function whereContains(string $member, ?string $value): ?string
     {
-        return $value === null ? null : $member.'->sqlLike('.self::string('%'.$value.'%').')';
+        if ($value === null) {
+            return null;
+        }
+
+        if ($value === '') {
+            throw new InvalidArgumentException('A filter text must not be empty, pass null to leave the filter out.');
+        }
+
+        return sprintf('%s->sqlLike(%s)', $member, self::string('%'.$value.'%'));
+    }
+
+    /** The member is on or before this day. Null when no day is given. */
+    public static function whereOnOrBefore(string $member, ?DateTimeInterface $date): ?string
+    {
+        if ($date === null) {
+            return null;
+        }
+
+        return sprintf('%s <= %s', $member, self::date($date));
+    }
+
+    /** The member is on or after this day. Null when no day is given. */
+    public static function whereOnOrAfter(string $member, ?DateTimeInterface $date): ?string
+    {
+        if ($date === null) {
+            return null;
+        }
+
+        return sprintf('%s >= %s', $member, self::date($date));
     }
 
     /** The member is at or after this point in time. Null when none is given. */
     public static function whereAtOrAfter(string $member, ?DateTimeInterface $dateTime): ?string
     {
-        return $dateTime === null ? null : $member.'->dateToFloat >= '.self::dateTime($dateTime);
+        if ($dateTime === null) {
+            return null;
+        }
+
+        return sprintf('%s->dateToFloat >= %s', $member, self::dateTime($dateTime));
     }
 
     /** The member has no value. */
@@ -100,7 +138,7 @@ final class Ocl
     /** The value of a custom field (Zusatzfeld) as a text, whatever type the field has. */
     public static function customField(string $name): string
     {
-        return 'zusatzfeldAsString('.self::string($name).')';
+        return 'customFieldAsString('.self::string($name).')';
     }
 
     public static function date(DateTimeInterface $date): string
@@ -112,14 +150,19 @@ final class Ocl
      * A point in time as the number Vertec counts it in: the days since 30 December 1899, the time of day as the fraction.
      *
      * OCL has no way to write a date with a time, so both sides are compared as this number.
-     * The day and the time are taken as they are given, no time zone is converted.
+     * Vertec counts in its own wall clock, so the point in time is converted to the time zone of the Vertec instance first.
+     *
+     * The fraction is rounded down: rounded up, the number would lie after the second it stands for,
+     * and an object that was changed in exactly that second would not be found.
      */
     public static function dateTime(DateTimeInterface $dateTime): string
     {
+        $dateTime = DateTimeImmutable::createFromInterface($dateTime)->setTimezone(TimeZone::vertec());
+
         $days = intdiv(gmmktime(0, 0, 0, (int) $dateTime->format('n'), (int) $dateTime->format('j'), (int) $dateTime->format('Y')) - gmmktime(0, 0, 0, 12, 30, 1899), 86400);
         $seconds = (int) $dateTime->format('G') * 3600 + (int) $dateTime->format('i') * 60 + (int) $dateTime->format('s');
 
-        return number_format($days + $seconds / 86400, 6, '.', '');
+        return sprintf('%d.%06d', $days, intdiv($seconds * 1_000_000, 86400));
     }
 
     public static function id(string $id): string

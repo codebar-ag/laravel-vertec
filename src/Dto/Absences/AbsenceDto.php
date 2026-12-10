@@ -12,7 +12,7 @@ use Illuminate\Support\Arr;
 class AbsenceDto
 {
     /**
-     * @param  string  $userId  Object id of the user the absence belongs to.
+     * @param  string|null  $userId  Object id of the user the absence belongs to; null when the absence belongs to a group.
      * @param  string|null  $userAbbreviation  Abbreviation of that user; null when the absence belongs to a group.
      * @param  string|null  $typeId  Object id of the absence type; null when the absence has none.
      * @param  CarbonImmutable  $from  First day of the absence.
@@ -24,7 +24,7 @@ class AbsenceDto
      */
     public function __construct(
         public readonly string $id,
-        public readonly string $userId,
+        public readonly ?string $userId,
         public readonly ?string $userAbbreviation,
         public readonly ?string $typeId,
         public readonly ?string $typeCode,
@@ -47,15 +47,15 @@ class AbsenceDto
     {
         return new self(
             id: Value::string($data, 'objid'),
-            userId: Value::reference($data, ['user', 'bearbeiter']),
+            userId: Value::bool($data, 'userIsUser') ? Value::reference($data, 'user') : null,
             userAbbreviation: Value::nullableString($data, 'userAbbreviation'),
-            typeId: Value::nullableReference($data, ['typelink', 'typLink']),
+            typeId: Value::nullableReference($data, 'typelink'),
             typeCode: Value::nullableString($data, 'typeCode'),
             typeName: Value::nullableString($data, 'typeName'),
-            from: Value::date($data, 'datum'),
-            to: Value::nullableDate($data, 'bisDatum'),
-            minutes: Value::nullableInt($data, 'minutenAbwesend'),
-            active: Value::bool($data, 'aktiv'),
+            from: Value::date($data, 'entryDate'),
+            to: Value::nullableDate($data, 'endDate'),
+            minutes: Value::nullableInt($data, 'minutesAbsent'),
+            active: Value::bool($data, 'active'),
             modifiedAt: Value::nullableDateTime($data, 'modifiedDateTime'),
             customFields: Value::customFields($data),
             values: Arr::except($data, ['objid', Value::CUSTOM_FIELDS]),

@@ -2,6 +2,7 @@
 
 namespace CodebarAg\Vertec\Tests\Support;
 
+use CodebarAg\Vertec\Requests\QueryRequest;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
@@ -10,8 +11,11 @@ use Saloon\Http\Faking\Fixture;
 
 /**
  * A fixture that is safe to commit when it is recorded from a real Vertec instance:
- * it keeps only the first objects of the answer, replaces every text that names a
- * person or a project by a placeholder and drops all headers but the content type.
+ * it keeps only the first objects of the answer, replaces every text, every day and
+ * point in time, every number of minutes and the value of every custom field by a
+ * placeholder, numbers the object ids anew, and drops all headers but the content type.
+ * Only the flags of an object and which of its members are empty stay as Vertec returned them.
+ * A member the fixture does not know is replaced as well, so nothing is kept by oversight.
  */
 class VertecFixture extends Fixture
 {
@@ -26,15 +30,33 @@ class VertecFixture extends Fixture
      */
     private const array PLACEHOLDERS = [
         'name' => 'User %d',
-        'kuerzel' => 'E%d',
+        'abbreviation' => 'E%d',
         'code' => 'PROJECT-%d',
-        'betreffend' => 'Project %d',
-        'beschrieb' => 'Description %d',
-        'projektnummer' => 'NUMBER-%d',
-        'dokPfad' => 'P:\\Projects\\%d',
+        'regarding' => 'Project %d',
+        'description' => 'Description %d',
+        'projectnumber' => 'NUMBER-%d',
+        'docPath' => 'P:\\Projects\\%d',
         'managerAbbreviation' => 'E%d',
         'userAbbreviation' => 'E%d',
+        'typeName' => 'Type %d',
+        'typeCode' => 'TYPE%d',
+        'entryDate' => '2026-01-0%d',
+        'endDate' => '2026-01-1%d',
+        'modifiedDateTime' => '2026-01-01T12:00:0%d',
+        'minutesAbsent' => '240',
     ];
+
+    /** Members that are kept as they are: flags, and the object id, which is numbered anew. */
+    private const array KEPT = ['objid', 'active', 'userIsUser'];
+
+    /** The placeholder of a member the fixture does not know. */
+    private const string UNKNOWN_PLACEHOLDER = 'Value %d';
+
+    /** The first object id of a fixture: every id of the answer is replaced by the next free number from here on. */
+    private const int FIRST_ID = 101;
+
+    /** A custom field can hold anything, so its value is always replaced. */
+    private const string CUSTOM_FIELD_PLACEHOLDER = 'Custom field value %d';
 
     protected function beforeSave(RecordedResponse $recordedResponse): RecordedResponse
     {
@@ -66,6 +88,8 @@ class VertecFixture extends Fixture
 
             $this->replaceTexts($object, $position);
         }
+
+        $this->renumberIds($document);
 
         $document->formatOutput = true;
         $xml = $document->saveXML($document->documentElement);
@@ -101,12 +125,36 @@ class VertecFixture extends Fixture
         ));
     }
 
+    /** The same object keeps the same new id wherever it is referred to, so the references in a fixture still match. */
+    private function renumberIds(DOMDocument $document): void
+    {
+        $ids = [];
+
+        foreach ((new DOMXPath($document))->query('//*[local-name()="objid" or local-name()="objref"]') ?: [] as $id) {
+            if ($id->textContent === '') {
+                continue;
+            }
+
+            $ids[$id->textContent] ??= (string) (self::FIRST_ID + count($ids));
+            $id->textContent = $ids[$id->textContent];
+        }
+    }
+
     private function replaceTexts(DOMElement $object, int $position): void
     {
         foreach ($object->childNodes as $member) {
-            $placeholder = self::PLACEHOLDERS[$member->localName ?? ''] ?? null;
+            if (! $member instanceof DOMElement || in_array($member->localName, self::KEPT, true) || $member->childElementCount > 0) {
+                continue;
+            }
 
-            if ($placeholder === null || $member->textContent === '') {
+            $name = $member->localName ?? '';
+            $placeholder = self::PLACEHOLDERS[$name] ?? self::UNKNOWN_PLACEHOLDER;
+
+            if (preg_match('/^'.QueryRequest::CUSTOM_FIELD_ALIAS.'\\d+$/', $name) === 1) {
+                $placeholder = self::CUSTOM_FIELD_PLACEHOLDER;
+            }
+
+            if ($member->textContent === '') {
                 continue;
             }
 

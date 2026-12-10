@@ -18,8 +18,8 @@ it('uses the POST method', function () {
 it('queries all objects with their members', function () {
     expect((string) (new GetUsersRequest)->body())->toBe(
         '<Envelope><Body><Query>'
-        .'<Selection><ocl>projektbearbeiter</ocl></Selection>'
-        .'<Resultdef><member>name</member><member>kuerzel</member></Resultdef>'
+        .'<Selection><ocl>user</ocl></Selection>'
+        .'<Resultdef><member>name</member><member>abbreviation</member></Resultdef>'
         .'</Query></Body></Envelope>'
     );
 });
@@ -42,17 +42,17 @@ it('filters the users', function (GetUsersDto $filter, string $ocl) {
     expect((string) (new GetUsersRequest($filter))->body())
         ->toContain('<Selection><ocl>'.htmlspecialchars($ocl, ENT_XML1 | ENT_QUOTES).'</ocl></Selection>');
 })->with([
-    'no filter' => [fn () => new GetUsersDto, 'projektbearbeiter'],
-    'active' => [fn () => new GetUsersDto(active: true), 'projektbearbeiter->select((aktiv))'],
-    'inactive' => [fn () => new GetUsersDto(active: false), 'projektbearbeiter->select((not aktiv))'],
+    'no filter' => [fn () => new GetUsersDto, 'user'],
+    'active' => [fn () => new GetUsersDto(active: true), 'user->select((active))'],
+    'inactive' => [fn () => new GetUsersDto(active: false), 'user->select((not active))'],
 ]);
 
 it('asks for custom fields', function () {
     $request = new GetUsersRequest(
-        new GetUsersDto(customFields: ['Niederlassung'])
+        new GetUsersDto(customFields: ['User_Category'])
     );
 
     expect((string) $request->body())->toContain(
-        '<expression><alias>customField0</alias><ocl>zusatzfeldAsString(&apos;Niederlassung&apos;)</ocl></expression></Resultdef>'
+        '<expression><alias>customField0</alias><ocl>customFieldAsString(&apos;User_Category&apos;)</ocl></expression></Resultdef>'
     );
 });

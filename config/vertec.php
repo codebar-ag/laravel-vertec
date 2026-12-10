@@ -22,4 +22,17 @@ return [
     |
     */
     'api_token' => env('VERTEC_API_TOKEN'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Vertec Time Zone
+    |--------------------------------------------------------------------------
+    |
+    | The time zone your Vertec instance runs in, for example Europe/Zurich.
+    | Vertec keeps a point in time without a time zone, so the package needs
+    | it to read "modifiedAt" and to send "modifiedSince". Without a value
+    | the time zone of the application is used.
+    |
+    */
+    'timezone' => env('VERTEC_TIMEZONE'),
 ];

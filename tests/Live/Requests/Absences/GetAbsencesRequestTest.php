@@ -31,7 +31,7 @@ function filteredAbsenceIds(GetAbsencesDto $filter, Closure $matches): array
 }
 
 it('filters absences by user', function () {
-    $userIds = collect(Vertec::getAbsences()->dto())->pluck('userId')->unique();
+    $userIds = collect(Vertec::getAbsences()->dto())->pluck('userId')->filter()->unique();
 
     expect($userIds)->not->toBeEmpty();
 

@@ -18,7 +18,7 @@ it('collectionFromResponse returns an array of UserDto on success', function () 
     expect($response->successful())->toBeTrue()
         ->and($response->dto())->toBeArray()->toHaveCount(2)
         ->and($response->dto()[0])->toBeInstanceOf(UserDto::class)
-        ->and($response->dto()[0]->id)->toBe('542')
+        ->and($response->dto()[0]->id)->toBe('101')
         ->and($response->dto()[0]->name)->toBe('User 1')
         ->and($response->dto()[0]->abbreviation)->toBeNull()
         ->and($response->dto()[1]->abbreviation)->toBe('E2');

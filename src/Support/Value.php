@@ -136,6 +136,8 @@ final class Value
     /**
      * A point in time, which Vertec returns in ISO 8601 ("2026-11-05T14:03:22").
      *
+     * Vertec returns it without a time zone, so it is read in the time zone of the Vertec instance.
+     *
      * @param  array<string, mixed>  $data
      *
      * @throws InvalidResponseException
@@ -153,37 +155,34 @@ final class Value
         }
 
         try {
-            return CarbonImmutable::parse($value);
+            return CarbonImmutable::parse($value, TimeZone::vertec());
         } catch (InvalidFormatException) {
             throw InvalidResponseException::invalid($key, $value);
         }
     }
 
     /**
-     * The object id a link member points to. Vertec answers with the English member name, whatever name was asked for.
+     * The object id a link member points to. Vertec returns the name of a link member in lower case.
      *
      * @param  array<string, mixed>  $data
-     * @param  array<int, string>  $keys
      */
-    public static function nullableReference(array $data, array $keys): ?string
+    public static function nullableReference(array $data, string $key): ?string
     {
         $data = array_change_key_case($data);
+        $key = strtolower($key);
 
-        return collect($keys)
-            ->map(strtolower(...))
-            ->flatMap(fn (string $key): array => [$key, $key.'.objref', $key.'.objlist.objref'])
+        return collect([$key, $key.'.objref', $key.'.objlist.objref'])
             ->map(fn (string $path): ?string => self::nullableString($data, $path))
             ->first(fn (?string $id): bool => $id !== null);
     }
 
     /**
      * @param  array<string, mixed>  $data
-     * @param  array<int, string>  $keys
      *
      * @throws InvalidResponseException
      */
-    public static function reference(array $data, array $keys): string
+    public static function reference(array $data, string $key): string
     {
-        return self::nullableReference($data, $keys) ?? throw InvalidResponseException::missing($keys[0] ?? '');
+        return self::nullableReference($data, $key) ?? throw InvalidResponseException::missing($key);
     }
 }

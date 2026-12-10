@@ -23,15 +23,15 @@ it('collectionFromResponse returns an array of AbsenceDto on success', function 
     expect($response->successful())->toBeTrue()
         ->and($response->dto())->toBeArray()->toHaveCount(2)
         ->and($response->dto()[0])->toBeInstanceOf(AbsenceDto::class)
-        ->and($response->dto()[0]->id)->toBe('1871')
-        ->and($response->dto()[0]->userId)->toBe('1958')
+        ->and($response->dto()[0]->id)->toBe('101')
+        ->and($response->dto()[0]->userId)->toBe('103')
         ->and($response->dto()[0]->userAbbreviation)->toBe('E1')
-        ->and($response->dto()[0]->modifiedAt?->toDateTimeString())->toBe('2026-12-08 15:42:09')
-        ->and($response->dto()[0]->typeId)->toBe('218')
-        ->and($response->dto()[0]->typeCode)->toBe('VAC')
-        ->and($response->dto()[0]->typeName)->toBe('Ferien')
-        ->and($response->dto()[0]->from->toDateString())->toBe('2026-11-05')
-        ->and($response->dto()[0]->to?->toDateString())->toBe('2026-11-11')
+        ->and($response->dto()[0]->modifiedAt?->toDateTimeString())->toBe('2026-01-01 12:00:01')
+        ->and($response->dto()[0]->typeId)->toBe('102')
+        ->and($response->dto()[0]->typeCode)->toBe('TYPE1')
+        ->and($response->dto()[0]->typeName)->toBe('Type 1')
+        ->and($response->dto()[0]->from->toDateString())->toBe('2026-01-01')
+        ->and($response->dto()[0]->to?->toDateString())->toBe('2026-01-11')
         ->and($response->dto()[0]->minutes)->toBeNull()
         ->and($response->dto()[0]->active)->toBeTrue()
         ->and($response->error())->toBeNull();
@@ -41,18 +41,32 @@ it('leaves the end date and the type empty when Vertec has none', function () {
     // An absence as Vertec returned it when the fixture still held one without an end date and a type.
     $absence = absenceResponse(MockResponse::make(
         '<Envelope><Body><QueryResponse><Absence>'
-        .'<objid>2333</objid><aktiv>1</aktiv><user><objref>1958</objref></user>'
-        .'<bisDatum/><datum>2027-02-23</datum><minutenAbwesend/>'
-        .'<typelink><objref/></typelink><typeCode/><typeName/>'
+        .'<objid>1004</objid><active>1</active><user><objref>1001</objref></user>'
+        .'<endDate/><entryDate>2026-01-05</entryDate><minutesAbsent/>'
+        .'<typelink><objref/></typelink><typeCode/><typeName/><userAbbreviation>E1</userAbbreviation><userIsUser>Y</userIsUser>'
         .'</Absence></QueryResponse></Body></Envelope>',
         200,
     ))->dto()[0];
 
-    expect($absence->from->toDateString())->toBe('2027-02-23')
+    expect($absence->from->toDateString())->toBe('2026-01-05')
         ->and($absence->to)->toBeNull()
         ->and($absence->typeId)->toBeNull()
         ->and($absence->typeCode)->toBeNull()
         ->and($absence->typeName)->toBeNull();
+});
+
+it('has no user for an absence that belongs to a group', function () {
+    $absence = absenceResponse(MockResponse::make(
+        '<Envelope><Body><QueryResponse><Absence>'
+        .'<objid>2334</objid><active>1</active><user><objref>77</objref></user>'
+        .'<endDate/><entryDate>2026-01-05</entryDate><minutesAbsent/>'
+        .'<typelink><objref>1002</objref></typelink><typeCode>VAC</typeCode><typeName>Ferien</typeName><userAbbreviation/><userIsUser>N</userIsUser>'
+        .'</Absence></QueryResponse></Body></Envelope>',
+        200,
+    ))->dto()[0];
+
+    expect($absence->userId)->toBeNull()
+        ->and($absence->userAbbreviation)->toBeNull();
 });
 
 it('returns an empty array when Vertec returns no objects', function () {

@@ -32,7 +32,7 @@ class UserDto
         return new self(
             id: Value::string($data, 'objid'),
             name: Value::nullableString($data, 'name'),
-            abbreviation: Value::nullableString($data, 'kuerzel'),
+            abbreviation: Value::nullableString($data, 'abbreviation'),
             customFields: Value::customFields($data),
             values: Arr::except($data, ['objid', Value::CUSTOM_FIELDS]),
         );

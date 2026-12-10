@@ -18,12 +18,13 @@ it('uses the POST method', function () {
 it('queries all objects with their members', function () {
     expect((string) (new GetAbsencesRequest)->body())->toBe(
         '<Envelope><Body><Query>'
-        .'<Selection><ocl>abwesenheit</ocl></Selection>'
+        .'<Selection><ocl>absence</ocl></Selection>'
         .'<Resultdef>'
-        .'<member>bearbeiter</member><member>typLink</member><member>datum</member><member>bisDatum</member><member>minutenAbwesend</member><member>aktiv</member><member>modifiedDateTime</member>'
-        .'<expression><alias>typeCode</alias><ocl>typLink.code</ocl></expression>'
-        .'<expression><alias>typeName</alias><ocl>typLink.asString</ocl></expression>'
-        .'<expression><alias>userAbbreviation</alias><ocl>if bearbeiter.oclIsKindOf(Projektbearbeiter) then bearbeiter.oclAsType(Projektbearbeiter).kuerzel else &apos;&apos; endif</ocl></expression>'
+        .'<member>user</member><member>typelink</member><member>entryDate</member><member>endDate</member><member>minutesAbsent</member><member>active</member><member>modifiedDateTime</member>'
+        .'<expression><alias>typeCode</alias><ocl>typelink.code</ocl></expression>'
+        .'<expression><alias>typeName</alias><ocl>typelink.asString</ocl></expression>'
+        .'<expression><alias>userAbbreviation</alias><ocl>if user.oclIsKindOf(User) then user.oclAsType(User).abbreviation else &apos;&apos; endif</ocl></expression>'
+        .'<expression><alias>userIsUser</alias><ocl>if user.oclIsKindOf(User) then &apos;Y&apos; else &apos;N&apos; endif</ocl></expression>'
         .'</Resultdef>'
         .'</Query></Body></Envelope>'
     );
@@ -47,17 +48,17 @@ it('filters the absences', function (GetAbsencesDto $filter, string $ocl) {
     expect((string) (new GetAbsencesRequest($filter))->body())
         ->toContain('<Selection><ocl>'.htmlspecialchars($ocl, ENT_XML1 | ENT_QUOTES).'</ocl></Selection>');
 })->with([
-    'no filter' => [fn () => new GetAbsencesDto, 'abwesenheit'],
-    'user' => [fn () => new GetAbsencesDto(userId: '1958'), 'abwesenheit->select((bearbeiter.objid = 1958))'],
-    'from' => [fn () => new GetAbsencesDto(from: new DateTimeImmutable('2026-12-01')), "abwesenheit->select(((bisDatum >= encodeDate(2026,12,1)) or ((bisDatum.asString = '') and (datum >= encodeDate(2026,12,1)))))"],
-    'to' => [fn () => new GetAbsencesDto(to: new DateTimeImmutable('2026-12-31')), 'abwesenheit->select((datum <= encodeDate(2026,12,31)))'],
-    'type' => [fn () => new GetAbsencesDto(typeCode: 'VAC'), "abwesenheit->select((typLink.code = 'VAC'))"],
-    'inactive' => [fn () => new GetAbsencesDto(active: false), 'abwesenheit->select((not aktiv))'],
-    'user and active' => [fn () => new GetAbsencesDto(userId: '1958', active: true), 'abwesenheit->select((bearbeiter.objid = 1958) and (aktiv))'],
+    'no filter' => [fn () => new GetAbsencesDto, 'absence'],
+    'user' => [fn () => new GetAbsencesDto(userId: '1001'), 'absence->select((user.objid = 1001))'],
+    'from' => [fn () => new GetAbsencesDto(from: new DateTimeImmutable('2026-12-01')), "absence->select(((endDate >= encodeDate(2026,12,1)) or ((endDate.asString = '') and (entryDate >= encodeDate(2026,12,1)))))"],
+    'to' => [fn () => new GetAbsencesDto(to: new DateTimeImmutable('2026-12-31')), 'absence->select((entryDate <= encodeDate(2026,12,31)))'],
+    'type' => [fn () => new GetAbsencesDto(typeCode: 'VAC'), "absence->select((typelink.code = 'VAC'))"],
+    'inactive' => [fn () => new GetAbsencesDto(active: false), 'absence->select((not active))'],
+    'user and active' => [fn () => new GetAbsencesDto(userId: '1001', active: true), 'absence->select((user.objid = 1001) and (active))'],
 ]);
 
 it('rejects a filter value that would change the query', function () {
-    (new GetAbsencesRequest(new GetAbsencesDto(userId: '1958 or true')))->body();
+    (new GetAbsencesRequest(new GetAbsencesDto(userId: '1001 or true')))->body();
 })->throws(InvalidArgumentException::class);
 
 it('asks for custom fields after its own expressions', function () {
@@ -66,9 +67,10 @@ it('asks for custom fields after its own expressions', function () {
     );
 
     expect((string) $request->body())->toContain(
-        '<expression><alias>typeName</alias><ocl>typLink.asString</ocl></expression>'
-        .'<expression><alias>userAbbreviation</alias><ocl>if bearbeiter.oclIsKindOf(Projektbearbeiter) then bearbeiter.oclAsType(Projektbearbeiter).kuerzel else &apos;&apos; endif</ocl></expression>'
-        .'<expression><alias>customField0</alias><ocl>zusatzfeldAsString(&apos;Abw_Bemerkung&apos;)</ocl></expression>'
+        '<expression><alias>typeName</alias><ocl>typelink.asString</ocl></expression>'
+        .'<expression><alias>userAbbreviation</alias><ocl>if user.oclIsKindOf(User) then user.oclAsType(User).abbreviation else &apos;&apos; endif</ocl></expression>'
+        .'<expression><alias>userIsUser</alias><ocl>if user.oclIsKindOf(User) then &apos;Y&apos; else &apos;N&apos; endif</ocl></expression>'
+        .'<expression><alias>customField0</alias><ocl>customFieldAsString(&apos;Abw_Bemerkung&apos;)</ocl></expression>'
         .'</Resultdef>'
     );
 });
