@@ -11,7 +11,7 @@ Use this skill when reading Vertec users, absences or projects via the `codebar-
 
 ## Setup
 
-Requires `VERTEC_URL` (base URL of the Vertec instance) and `VERTEC_API_TOKEN` in `.env`. Set `VERTEC_TIMEZONE` (for example `Europe/Zurich`) when the Vertec instance runs in another time zone than the app. `VERTEC_REQUEST_TIMEOUT` (default 30) and `VERTEC_CONNECT_TIMEOUT` (default 10) set the seconds a request waits for the answer and for the connection.
+Requires `VERTEC_URL` (base URL of the Vertec instance) and `VERTEC_API_TOKEN` in `.env`. Set `VERTEC_TIMEZONE` (for example `Europe/Zurich`) when the Vertec instance runs in another time zone than the app. `VERTEC_REQUEST_TIMEOUT` and `VERTEC_CONNECT_TIMEOUT` (default 30 each) set the seconds a request waits for the answer and for the connection.
 
 ## Key concepts
 

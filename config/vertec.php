@@ -46,7 +46,7 @@ return [
     | needs longer than the default to answer.
     |
     */
-    'connect_timeout' => env('VERTEC_CONNECT_TIMEOUT', 10),
+    'connect_timeout' => env('VERTEC_CONNECT_TIMEOUT', 30),
 
     'request_timeout' => env('VERTEC_REQUEST_TIMEOUT', 30),
 ];

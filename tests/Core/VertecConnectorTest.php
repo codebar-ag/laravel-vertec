@@ -22,8 +22,8 @@ it('authenticates with the configured api token', function () {
         ->and($authenticator->token)->toBe('fake-token');
 });
 
-it('waits as long as Saloon does when no timeout is configured', function () {
-    expect((new VertecConnector)->getConnectTimeout())->toBe(10.0)
+it('waits 30 seconds when no timeout is configured', function () {
+    expect((new VertecConnector)->getConnectTimeout())->toBe(30.0)
         ->and((new VertecConnector)->getRequestTimeout())->toBe(30.0);
 });
 
@@ -44,6 +44,6 @@ it('falls back to the default for a timeout that is not a number above zero', fu
     config()->set('vertec.connect_timeout', $value);
     config()->set('vertec.request_timeout', $value);
 
-    expect((new VertecConnector)->getConnectTimeout())->toBe(10.0)
+    expect((new VertecConnector)->getConnectTimeout())->toBe(30.0)
         ->and((new VertecConnector)->getRequestTimeout())->toBe(30.0);
 })->with([null, '', 'abc', 0, -5]);

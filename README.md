@@ -70,10 +70,10 @@ If your Vertec instance runs in another time zone than your application, add it 
 VERTEC_TIMEZONE=Europe/Zurich
 ```
 
-A request waits 10 seconds for the connection and 30 seconds for the answer of Vertec. Raise the limits, in seconds, when a query needs longer:
+A request waits 30 seconds for the connection and 30 seconds for the answer of Vertec. Raise the limits, in seconds, when a query needs longer:
 
 ```dotenv
-VERTEC_CONNECT_TIMEOUT=10
+VERTEC_CONNECT_TIMEOUT=30
 VERTEC_REQUEST_TIMEOUT=120
 ```
 
