@@ -55,6 +55,9 @@ it('filters the absences', function (GetAbsencesDto $filter, string $ocl) {
     'type' => [fn () => new GetAbsencesDto(typeCode: 'VAC'), "absence->select((typelink.code = 'VAC'))"],
     'inactive' => [fn () => new GetAbsencesDto(active: false), 'absence->select((not active))'],
     'user and active' => [fn () => new GetAbsencesDto(userId: '1001', active: true), 'absence->select((user.objid = 1001) and (active))'],
+    'of a user' => [fn () => new GetAbsencesDto(hasUser: true), 'absence->select((user.oclIsKindOf(User)))'],
+    'not of a user' => [fn () => new GetAbsencesDto(hasUser: false), 'absence->select((not user.oclIsKindOf(User)))'],
+    'one of several types' => [fn () => new GetAbsencesDto(active: true, typeIds: ['1002', '1003', '1002']), 'absence->select((active) and ((typelink.objid = 1002) or (typelink.objid = 1003)))'],
     'active and limit' => [fn () => new GetAbsencesDto(active: true, limit: 100), 'absence->select((active))->orderby(objid)->subSequence(1, 100)'],
 ]);
 

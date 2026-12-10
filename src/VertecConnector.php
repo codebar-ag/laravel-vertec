@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace CodebarAg\Vertec;
 
 use CodebarAg\Vertec\Dto\Absences\GetAbsencesDto;
+use CodebarAg\Vertec\Dto\AbsenceTypes\GetAbsenceTypesDto;
 use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
 use CodebarAg\Vertec\Dto\Users\GetUsersDto;
 use CodebarAg\Vertec\Requests\Absences\GetAbsencesRequest;
+use CodebarAg\Vertec\Requests\AbsenceTypes\GetAbsenceTypesRequest;
 use CodebarAg\Vertec\Requests\Projects\GetProjectsRequest;
 use CodebarAg\Vertec\Requests\Users\GetUsersRequest;
 use CodebarAg\Vertec\Responses\Absences\AbsenceResponse;
+use CodebarAg\Vertec\Responses\AbsenceTypes\AbsenceTypeResponse;
 use CodebarAg\Vertec\Responses\Projects\ProjectResponse;
 use CodebarAg\Vertec\Responses\Users\UserResponse;
 use Saloon\Http\Auth\TokenAuthenticator;
@@ -60,6 +63,13 @@ class VertecConnector extends Connector
     {
         return AbsenceResponse::collectionFromResponse(
             $this->send(new GetAbsencesRequest($filter ?? new GetAbsencesDto))
+        );
+    }
+
+    public function getAbsenceTypes(?GetAbsenceTypesDto $filter = null): AbsenceTypeResponse
+    {
+        return AbsenceTypeResponse::collectionFromResponse(
+            $this->send(new GetAbsenceTypesRequest($filter ?? new GetAbsenceTypesDto))
         );
     }
 

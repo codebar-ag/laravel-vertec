@@ -80,6 +80,16 @@ final class Ocl
     }
 
     /**
+     * The member is the object with one of these ids. Null when no id is given.
+     *
+     * @param  array<int, string>  $ids
+     */
+    public static function whereIdIn(string $member, array $ids): ?string
+    {
+        return self::anyOf(...array_map(fn (string $id): ?string => self::whereId($member, $id), array_values(array_unique($ids))));
+    }
+
+    /**
      * The member is exactly this text. Null when no text is given.
      *
      * An empty text is rejected: a member without a value is not equal to '' in Vertec, so it would find nothing.
@@ -160,6 +170,16 @@ final class Ocl
             true => $member,
             false => 'not '.$member,
         };
+    }
+
+    /**
+     * The object the member refers to is of this class (true) or is not (false). Null when neither is asked for.
+     *
+     * A member that refers to no object is not of the class.
+     */
+    public static function whereKindOf(string $member, string $class, ?bool $state): ?string
+    {
+        return self::whereFlag(sprintf('%s.oclIsKindOf(%s)', $member, $class), $state);
     }
 
     /** The value of a custom field (Zusatzfeld) as a text, whatever type the field has. */

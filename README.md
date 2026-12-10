@@ -182,6 +182,8 @@ $response = Vertec::getAbsences(new GetAbsencesDto(
     to: now()->endOfMonth(),             // absences that start on or before this day
     typeCode: 'VAC',                     // code of the absence type
     active: true,                        // true: only active, false: only inactive
+    hasUser: true,                       // true: only absences of a user, false: only those of a group or of no one
+    typeIds: ['1002', '1003'],           // absences of one of these absence types (Vertec object ids)
 ));
 
 $response = Vertec::getProjects(new GetProjectsDto(
@@ -197,6 +199,26 @@ $response = Vertec::getUsers(new GetUsersDto(
 ```
 
 `from` and `to` take any `DateTimeInterface` (Carbon included); only the day is used. An absence matches when it overlaps the period, so an absence from 28 November to 3 December is found with `from` 1 December.
+
+An absence belongs to a user, to a group of users or to no one. With `hasUser: true` you only get the ones with a `userId`. `typeIds` takes the object ids of absence types. Read the types first when you need to pick them by a custom field, for example one that marks the approved types:
+
+```php
+use CodebarAg\Vertec\Dto\Absences\GetAbsencesDto;
+use CodebarAg\Vertec\Dto\AbsenceTypes\AbsenceTypeDto;
+use CodebarAg\Vertec\Dto\AbsenceTypes\GetAbsenceTypesDto;
+use CodebarAg\Vertec\Facades\Vertec;
+
+$types = Vertec::getAbsenceTypes(new GetAbsenceTypesDto(active: true, customFields: ['Type_Approved']))->dto() ?? [];
+
+$approved = collect($types)
+    ->filter(fn (AbsenceTypeDto $type): bool => $type->customFields['Type_Approved'] === 'Y')   // a yes/no custom field is "Y" or "N"
+    ->pluck('id')
+    ->all();
+
+$absences = Vertec::getAbsences(new GetAbsencesDto(active: true, hasUser: true, typeIds: $approved, limit: 100))->dto();
+```
+
+An `AbsenceTypeDto` has `id`, `code`, `name`, `description`, `active`, `customFields` and `values`.
 
 `typeContains` tells upper and lower case apart; `%` and `_` in it are wildcards of Vertec.
 

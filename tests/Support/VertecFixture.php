@@ -62,6 +62,16 @@ class VertecFixture extends Fixture
         'minutenabwesend' => 'minutesAbsent',
     ];
 
+    /**
+     * Classes whose code is no project code, in lower case, with the placeholder of their code.
+     *
+     * @var array<string, string>
+     */
+    private const array CODE_PLACEHOLDERS = [
+        'absencetype' => 'TYPE%d',
+        'abwesenheitstyp' => 'TYPE%d',
+    ];
+
     /** Members that are kept as they are: flags, and the object id, which is numbered anew. */
     private const array KEPT = ['objid', 'active', 'aktiv', 'userIsUser'];
 
@@ -165,6 +175,10 @@ class VertecFixture extends Fixture
 
             $name = self::GERMAN_NAMES[strtolower($member->localName ?? '')] ?? $member->localName ?? '';
             $placeholder = self::PLACEHOLDERS[$name] ?? self::UNKNOWN_PLACEHOLDER;
+
+            if ($name === 'code') {
+                $placeholder = self::CODE_PLACEHOLDERS[strtolower($object->localName ?? '')] ?? $placeholder;
+            }
 
             if (preg_match('/^'.QueryRequest::CUSTOM_FIELD_ALIAS.'\\d+$/', $name) === 1) {
                 $placeholder = self::CUSTOM_FIELD_PLACEHOLDER;

@@ -14,6 +14,8 @@ class GetAbsencesDto
      * @param  DateTimeInterface|null  $to  Only absences that start on or before this day.
      * @param  string|null  $typeCode  Only absences of the type with this code, for example "VAC".
      * @param  bool|null  $active  Only active (true) or only inactive (false) absences.
+     * @param  bool|null  $hasUser  Only absences of a user (true), or only those of a group of users or of no one (false).
+     * @param  array<int, string>  $typeIds  Only absences of one of these types (Vertec object ids), see AbsenceTypeDto::$id. Empty: of any type.
      * @param  array<int, string>  $customFields  Names of the custom fields (Zusatzfelder) to read for every absence.
      * @param  int|null  $limit  The number of absences that are read at most, in the order of their object id. Null: all of them.
      * @param  int  $offset  The number of absences that are skipped before the first one that is read. Needs a limit.
@@ -24,6 +26,8 @@ class GetAbsencesDto
         public readonly ?DateTimeInterface $to = null,
         public readonly ?string $typeCode = null,
         public readonly ?bool $active = null,
+        public readonly ?bool $hasUser = null,
+        public readonly array $typeIds = [],
         public readonly array $customFields = [],
         public readonly ?int $limit = null,
         public readonly int $offset = 0,

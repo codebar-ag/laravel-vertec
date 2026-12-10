@@ -21,6 +21,8 @@ class GetAbsencesRequest extends QueryRequest
             Ocl::whereOnOrBefore('entryDate', $this->filter->to),
             Ocl::whereString('typelink.code', $this->filter->typeCode),
             Ocl::whereFlag('active', $this->filter->active),
+            Ocl::whereKindOf('user', 'User', $this->filter->hasUser),
+            Ocl::whereIdIn('typelink.objid', $this->filter->typeIds),
         ]);
     }
 

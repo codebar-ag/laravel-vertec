@@ -115,3 +115,15 @@ it('rejects a page that cannot be asked for', function (?int $limit, int $offset
     'an offset below zero' => [10, -1],
     'an offset without a limit' => [null, 10],
 ])->throws(InvalidArgumentException::class);
+
+it('builds the conditions for the class of an object and for one of several objects', function () {
+    expect(Ocl::whereKindOf('user', 'User', true))->toBe('user.oclIsKindOf(User)')
+        ->and(Ocl::whereKindOf('user', 'User', false))->toBe('not user.oclIsKindOf(User)')
+        ->and(Ocl::whereKindOf('user', 'User', null))->toBeNull()
+        ->and(Ocl::whereIdIn('typelink.objid', ['1002', '1003']))->toBe('(typelink.objid = 1002) or (typelink.objid = 1003)')
+        ->and(Ocl::whereIdIn('typelink.objid', []))->toBeNull();
+});
+
+it('rejects an object id that is not a number among several', function () {
+    Ocl::whereIdIn('typelink.objid', ['1002', '1 or true']);
+})->throws(InvalidArgumentException::class);
