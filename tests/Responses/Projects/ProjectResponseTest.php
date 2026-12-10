@@ -27,6 +27,13 @@ it('collectionFromResponse returns an array of ProjectDto on success', function 
         ->and($response->dto()[0]->id)->toBe('1966')
         ->and($response->dto()[0]->active)->toBeTrue()
         ->and($response->dto()[1]->code)->toBe('PROJECT-2')
+        ->and($response->dto()[0]->regarding)->toBe('Project 1')
+        ->and($response->dto()[0]->description)->toBe('Description 1')
+        ->and($response->dto()[0]->projectNumber)->toBeNull()
+        ->and($response->dto()[0]->documentPath)->toBe('P:\\Projects\\1')
+        ->and($response->dto()[0]->managerId)->toBe('1958')
+        ->and($response->dto()[0]->managerAbbreviation)->toBe('E1')
+        ->and($response->dto()[0]->modifiedAt?->toDateTimeString())->toBe('2026-12-08 15:42:16')
         ->and($response->dto()[1]->regarding)->toBeNull()
         ->and($response->error())->toBeNull();
 });

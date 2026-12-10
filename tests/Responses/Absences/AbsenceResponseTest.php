@@ -21,10 +21,12 @@ it('collectionFromResponse returns an array of AbsenceDto on success', function 
     $response = absenceResponse(new VertecFixture('Absences/get-absences'));
 
     expect($response->successful())->toBeTrue()
-        ->and($response->dto())->toBeArray()->toHaveCount(3)
+        ->and($response->dto())->toBeArray()->toHaveCount(2)
         ->and($response->dto()[0])->toBeInstanceOf(AbsenceDto::class)
         ->and($response->dto()[0]->id)->toBe('1871')
         ->and($response->dto()[0]->userId)->toBe('1958')
+        ->and($response->dto()[0]->userAbbreviation)->toBe('E1')
+        ->and($response->dto()[0]->modifiedAt?->toDateTimeString())->toBe('2026-12-08 15:42:09')
         ->and($response->dto()[0]->typeId)->toBe('218')
         ->and($response->dto()[0]->typeCode)->toBe('VAC')
         ->and($response->dto()[0]->typeName)->toBe('Ferien')
@@ -36,7 +38,15 @@ it('collectionFromResponse returns an array of AbsenceDto on success', function 
 });
 
 it('leaves the end date and the type empty when Vertec has none', function () {
-    $absence = absenceResponse(new VertecFixture('Absences/get-absences'))->dto()[2];
+    // An absence as Vertec returned it when the fixture still held one without an end date and a type.
+    $absence = absenceResponse(MockResponse::make(
+        '<Envelope><Body><QueryResponse><Absence>'
+        .'<objid>2333</objid><aktiv>1</aktiv><user><objref>1958</objref></user>'
+        .'<bisDatum/><datum>2027-02-23</datum><minutenAbwesend/>'
+        .'<typelink><objref/></typelink><typeCode/><typeName/>'
+        .'</Absence></QueryResponse></Body></Envelope>',
+        200,
+    ))->dto()[0];
 
     expect($absence->from->toDateString())->toBe('2027-02-23')
         ->and($absence->to)->toBeNull()

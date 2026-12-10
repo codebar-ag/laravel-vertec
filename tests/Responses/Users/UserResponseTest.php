@@ -16,7 +16,7 @@ it('collectionFromResponse returns an array of UserDto on success', function () 
     $response = UserResponse::collectionFromResponse($connector->send(new GetUsersRequest));
 
     expect($response->successful())->toBeTrue()
-        ->and($response->dto())->toBeArray()->toHaveCount(3)
+        ->and($response->dto())->toBeArray()->toHaveCount(2)
         ->and($response->dto()[0])->toBeInstanceOf(UserDto::class)
         ->and($response->dto()[0]->id)->toBe('542')
         ->and($response->dto()[0]->name)->toBe('User 1')
