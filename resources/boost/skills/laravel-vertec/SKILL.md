@@ -11,7 +11,7 @@ Use this skill when reading Vertec users, absences or projects via the `codebar-
 
 ## Setup
 
-Requires `VERTEC_URL` (base URL of the Vertec instance) and `VERTEC_API_TOKEN` in `.env`.
+Requires `VERTEC_URL` (base URL of the Vertec instance) and `VERTEC_API_TOKEN` in `.env`. Set `VERTEC_TIMEZONE` (for example `Europe/Zurich`) when the Vertec instance runs in another time zone than the app.
 
 ## Key concepts
 
@@ -33,14 +33,14 @@ $absences = Vertec::getAbsences()->dto();   // AbsenceDto[]: id, userId, userAbb
 $response = Vertec::getProjects();
 
 if ($response->successful()) {
-    $projects = $response->dto();          // ProjectDto[]: id, code, regarding, description, projectNumber, documentPath, managerId, managerAbbreviation, active, modifiedAt, customFields, values
+    $projects = $response->dto();          // ProjectDto[]: id, code, regarding, description, projectNumber, documentPath, managerId, managerAbbreviation, typeId, typeName, active, modifiedAt, customFields, values
 } else {
     $response->status();                   // int
     $response->error();                    // ?string
 }
 ```
 
-`AbsenceDto::$userId` and `ProjectDto::$managerId` match `UserDto::$id`; `userAbbreviation` and `managerAbbreviation` hold the abbreviation of that user. `ProjectDto::$regarding` is the Vertec member "betreffend", `description` is "beschrieb". `modifiedAt` is the last change as `CarbonImmutable`. `id`, `userId`, `from` and `active` are never `null`; `from` and `to` are `CarbonImmutable`, `to` is `null` for a single day. A member that Vertec may leave empty is `null`, never an empty string. `minutes` is `null` for an absence that covers whole days. `typeCode` (for example `VAC`) is language independent, `typeName` is not.
+`AbsenceDto::$userId` and `ProjectDto::$managerId` match `UserDto::$id`; `userAbbreviation` and `managerAbbreviation` hold the abbreviation of that user. An absence can belong to a group of users instead: then `userId` and `userAbbreviation` are `null`. `ProjectDto::$regarding` is what the project is about (German "Betreffend"), `description` its description (German "Beschrieb"). The package asks Vertec with the English class and member names, so the keys of `values` are English (`entryDate`, `endDate`, `docPath`). `modifiedAt` is the last change as `CarbonImmutable`. `id`, `from` and `active` are never `null`; `from` and `to` are `CarbonImmutable`, `to` is `null` for a single day. A member that Vertec may leave empty is `null`, never an empty string. `minutes` is `null` for an absence that covers whole days. `typeCode` (for example `VAC`) is language independent, `typeName` is not.
 
 `values` holds every returned member as the string Vertec returned.
 
@@ -53,18 +53,18 @@ use CodebarAg\Vertec\Dto\Absences\GetAbsencesDto;
 use CodebarAg\Vertec\Dto\Users\GetUsersDto;
 use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
 
-Vertec::getAbsences(new GetAbsencesDto(userId: '1958', from: $firstDay, to: $lastDay, typeCode: 'VAC', active: true));
-Vertec::getProjects(new GetProjectsDto(active: true, code: 'RND-001', typeContains: 'JAG', modifiedSince: now()->subHours(2)));
+Vertec::getAbsences(new GetAbsencesDto(userId: '1001', from: $firstDay, to: $lastDay, typeCode: 'VAC', active: true));
+Vertec::getProjects(new GetProjectsDto(active: true, code: 'RND-001', typeContains: 'Prod', modifiedSince: now()->subHours(2)));
 Vertec::getUsers(new GetUsersDto(active: true));
 ```
+
+`from` / `to` are `DateTimeInterface` and select absences that overlap the period. `typeContains` matches a part of the designation of the project type (`ProjectDto::$typeName`), case sensitive; `%` and `_` in it are wildcards of Vertec. `modifiedSince` is any `DateTimeInterface`; it is converted to the time zone of the Vertec instance (`VERTEC_TIMEZONE`, default: the app time zone), and `modifiedAt` is read in that time zone. An object id that is not a number, an empty filter text or a text with a single quote throws an `InvalidArgumentException`; pass `null` to leave a filter out.
 
 ## Custom fields
 
 Every `Get*Dto` takes `customFields`, the names of the Vertec custom fields (Zusatzfelder) to read. Each DTO returns them in `customFields`, keyed by name, as the text Vertec returns (`?string`, `null` when empty). They cannot be used to filter.
 
 ```php
-$projects = Vertec::getProjects(new GetProjectsDto(customFields: ['Proj_Gemeinde']))->dto();
-$projects[0]->customFields['Proj_Gemeinde'];
+$projects = Vertec::getProjects(new GetProjectsDto(customFields: ['Proj_Category']))->dto();
+$projects[0]->customFields['Proj_Category'];
 ```
-
-`from` / `to` are `DateTimeInterface` and select absences that overlap the period. `typeContains` matches the designation of the project type (case sensitive). `modifiedSince` is sent as given, in the time zone of the Vertec instance. An object id that is not a number or a text with a single quote throws an `InvalidArgumentException`.

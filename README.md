@@ -64,6 +64,12 @@ VERTEC_URL=https://your-vertec-instance
 VERTEC_API_TOKEN=your_api_token_here
 ```
 
+If your Vertec instance runs in another time zone than your application, add it as well, so that points in time are read and sent correctly:
+
+```dotenv
+VERTEC_TIMEZONE=Europe/Zurich
+```
+
 ## 🤖 Laravel Boost Skill
 
 This package includes a [Laravel Boost](https://laravel.com/docs/boost) skill. If you use Laravel Boost in your project, the skill is automatically installed when you run:
@@ -105,7 +111,7 @@ $users = $response->dto(); // UserDto[]
 
 $users[0]->id;           // Vertec object id
 $users[0]->name;
-$users[0]->abbreviation; // Vertec member "kuerzel"
+$users[0]->abbreviation;
 $users[0]->customFields; // the custom fields that were asked for, see "Custom Fields"
 $users[0]->values;       // every returned member, as returned by Vertec
 ```
@@ -117,7 +123,7 @@ $response = Vertec::getAbsences();
 $absences = $response->dto(); // AbsenceDto[]
 
 $absences[0]->id;               // Vertec object id
-$absences[0]->userId;           // object id of the user the absence belongs to, matches UserDto::$id
+$absences[0]->userId;           // object id of the user the absence belongs to, matches UserDto::$id; null when the absence belongs to a group
 $absences[0]->userAbbreviation; // abbreviation of that user; null when the absence belongs to a group
 $absences[0]->typeId;           // object id of the absence type; null when the absence has none
 $absences[0]->typeCode;         // code of the absence type, for example "VAC"
@@ -139,13 +145,15 @@ $projects = $response->dto(); // ProjectDto[]
 
 $projects[0]->id;                  // Vertec object id
 $projects[0]->code;
-$projects[0]->regarding;           // Vertec member "betreffend"
-$projects[0]->description;         // Vertec member "beschrieb"
-$projects[0]->projectNumber;       // Vertec member "projektnummer", a number of its own next to the code
-$projects[0]->documentPath;        // Vertec member "dokPfad", the folder of the project's documents
+$projects[0]->regarding;           // what the project is about (German: "Betreffend")
+$projects[0]->description;         // description of the project (German: "Beschrieb")
+$projects[0]->projectNumber;       // a number of its own next to the code
+$projects[0]->documentPath;        // the folder of the project's documents
 $projects[0]->managerId;           // object id of the project manager, matches UserDto::$id
 $projects[0]->managerAbbreviation; // abbreviation of the project manager
-$projects[0]->active;              // Vertec member "aktiv"; null when it is not set
+$projects[0]->typeId;              // object id of the project type
+$projects[0]->typeName;            // designation of the project type, for example "Produktiv"
+$projects[0]->active;              // null when it is not set
 $projects[0]->modifiedAt;          // last change, CarbonImmutable
 $projects[0]->customFields;        // the custom fields that were asked for, see "Custom Fields"
 $projects[0]->values;              // every returned member, as returned by Vertec
@@ -162,7 +170,7 @@ use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
 
 // Vacation of one user that touches the current month
 $response = Vertec::getAbsences(new GetAbsencesDto(
-    userId: '1958',                      // Vertec object id of the user
+    userId: '1001',                      // Vertec object id of the user
     from: now()->startOfMonth(),         // absences that end on or after this day
     to: now()->endOfMonth(),             // absences that start on or before this day
     typeCode: 'VAC',                     // code of the absence type
@@ -172,7 +180,7 @@ $response = Vertec::getAbsences(new GetAbsencesDto(
 $response = Vertec::getProjects(new GetProjectsDto(
     active: true,                        // true: only active, false: only inactive
     code: 'RND-001',                     // the project with exactly this code
-    typeContains: 'JAG',                 // projects whose project type has this text in its designation
+    typeContains: 'Prod',                 // projects whose project type has this text in its designation
     modifiedSince: now()->subHours(2),   // projects that were changed at or after this point in time
 ));
 
@@ -183,9 +191,11 @@ $response = Vertec::getUsers(new GetUsersDto(
 
 `from` and `to` take any `DateTimeInterface` (Carbon included); only the day is used. An absence matches when it overlaps the period, so an absence from 28 November to 3 December is found with `from` 1 December.
 
-`typeContains` tells upper and lower case apart; `%` and `_` in it are wildcards of Vertec. `modifiedSince` is sent with the day and time it holds, without converting the time zone, so pass it in the time zone of your Vertec instance.
+`typeContains` tells upper and lower case apart; `%` and `_` in it are wildcards of Vertec.
 
-The filter values are checked before they are sent: an object id must consist of digits, and a text must not contain a single quote. Otherwise an `InvalidArgumentException` is thrown.
+Vertec keeps a point in time without a time zone, as the wall clock of the instance. `modifiedSince` is converted to the time zone of your Vertec instance before it is sent, and `modifiedAt` is read in that time zone. Set it with `VERTEC_TIMEZONE` (for example `Europe/Zurich`) when it differs from the time zone of your application, which is used otherwise.
+
+The filter values are checked before they are sent: an object id must consist of digits, and a text must not be empty or contain a single quote. Otherwise an `InvalidArgumentException` is thrown.
 
 ### Custom Fields
 
@@ -196,15 +206,15 @@ use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
 
 $response = Vertec::getProjects(new GetProjectsDto(
     active: true,
-    customFields: ['Proj_Gemeinde'],     // names of the custom fields in Vertec
+    customFields: ['Proj_Category'],     // names of the custom fields in Vertec
 ));
 
-$response->dto()[0]->customFields['Proj_Gemeinde']; // ?string
+$response->dto()[0]->customFields['Proj_Category']; // ?string
 ```
 
 `GetUsersDto` and `GetAbsencesDto` take `customFields` the same way.
 
-Every value is the text Vertec returns for the field, whatever type the field has (`zusatzfeldAsString`); a field without a value is `null`. Converting a number, a date or a flag is up to you. Custom fields are only read: they cannot be used to filter. A name must not contain a single quote.
+Every value is the text Vertec returns for the field, whatever type the field has (`customFieldAsString`); a field without a value is `null`. Converting a number, a date or a flag is up to you. Custom fields are only read: they cannot be used to filter. A name must not contain a single quote.
 
 ## 🧪 Testing
 
