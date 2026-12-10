@@ -28,4 +28,8 @@
             <directory suffix=".php">./src</directory>
         </include>
     </source>
+    <php>
+        <env name="VERTEC_URL" value=""/>
+        <env name="VERTEC_API_TOKEN" value=""/>
+    </php>
 </phpunit>

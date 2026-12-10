@@ -285,26 +285,28 @@ A field is compared as the text Vertec returns for it, so a number or a date is 
 composer test
 ```
 
-To run the live API tests against a real Vertec instance, set the URL and your token as environment variables:
+To run the live API tests against a real Vertec instance, copy `phpunit.xml.dist` to `phpunit.xml` (it is ignored by git) and add the URL and your token to it:
 
-```env
-VERTEC_URL=https://your-vertec-instance
-VERTEC_API_TOKEN=your_api_token_here
+```xml
+<php>
+    <env name="VERTEC_URL" value="https://your-vertec-instance"/>
+    <env name="VERTEC_API_TOKEN" value="your_api_token_here"/>
+</php>
 ```
+
+Environment variables of the same names take precedence over these entries.
 
 ```bash
 vendor/bin/pest --group=live
 ```
 
-The fixtures in `tests/Fixtures/Saloon` are recorded from a real Vertec instance. To record them again, put the two variables into `.env.testing` and run:
+The fixtures in `tests/Fixtures/Saloon` are recorded from a real Vertec instance. To record them again, set the same two variables and run:
 
 ```bash
 composer fixtures:record
 ```
 
 The answers in `tests/Fixtures/Saloon/Errors` (a Vertec fault and a rejected API token) are real answers too, but they are kept as they are and not recorded again. Only the first three objects of every answer are stored, and names of users and projects are replaced by placeholders (see `tests/Support/VertecFixture.php`). The run that records reports failing tests, because it asserts against the answer of the instance; run `composer test` afterwards and adapt the expected values.
-
-Alternatively, add them to `.env.testing` in the project root.
 
 ## 📝 Changelog
 
