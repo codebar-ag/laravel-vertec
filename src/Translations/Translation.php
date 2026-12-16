@@ -56,11 +56,22 @@ abstract class Translation
         $names = [];
 
         foreach ($keys as $key) {
-            foreach (Language::cases() as $language) {
-                $names[strtolower(static::key($key, $language))] = $key;
-            }
+            $names = [...$names, ...array_fill_keys(self::lowerCaseNamesInEveryLanguage($key), $key)];
         }
 
         return $names;
+    }
+
+    /**
+     * @return array<int, string>
+     *
+     * @throws UnknownKeyWordException
+     */
+    private static function lowerCaseNamesInEveryLanguage(string $key): array
+    {
+        return array_map(
+            fn (Language $language): string => strtolower(static::key($key, $language)),
+            Language::cases(),
+        );
     }
 }
