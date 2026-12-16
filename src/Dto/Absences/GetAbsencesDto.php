@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace CodebarAg\Vertec\Dto\Absences;
 
+use CodebarAg\Vertec\Contracts\Filter;
 use DateTimeInterface;
 
-class GetAbsencesDto
+class GetAbsencesDto implements Filter
 {
     /**
      * @param  string|null  $userId  Only absences of this user (Vertec object id).

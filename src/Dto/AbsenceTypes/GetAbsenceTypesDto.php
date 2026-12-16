@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace CodebarAg\Vertec\Dto\AbsenceTypes;
 
+use CodebarAg\Vertec\Contracts\Filter;
 use DateTimeInterface;
 
-class GetAbsenceTypesDto
+class GetAbsenceTypesDto implements Filter
 {
     /**
      * @param  bool|null  $active  Only active (true) or only inactive (false) absence types.

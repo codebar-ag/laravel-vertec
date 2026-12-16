@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace CodebarAg\Vertec\Dto\Users;
 
-class GetUsersDto
+use CodebarAg\Vertec\Contracts\Filter;
+
+class GetUsersDto implements Filter
 {
     /**
      * @param  bool|null  $active  Only active (true) or only inactive (false) users.

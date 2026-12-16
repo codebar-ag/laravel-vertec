@@ -10,9 +10,15 @@ use CodebarAg\Vertec\Support\Ocl;
 use CodebarAg\Vertec\Translations\Translation;
 use CodebarAg\Vertec\Translations\Users\GetUsersTranslation;
 
+/**
+ * @extends QueryRequest<GetUsersDto>
+ */
 class GetUsersRequest extends QueryRequest
 {
-    public function __construct(protected readonly GetUsersDto $filter = new GetUsersDto) {}
+    public function __construct(GetUsersDto $filter = new GetUsersDto)
+    {
+        parent::__construct($filter);
+    }
 
     /** @return class-string<Translation> */
     protected function translation(): string
@@ -32,21 +38,5 @@ class GetUsersRequest extends QueryRequest
     protected function members(): array
     {
         return ['name', 'abbreviation'];
-    }
-
-    public function limit(): ?int
-    {
-        return $this->filter->limit;
-    }
-
-    public function offset(): int
-    {
-        return $this->filter->offset;
-    }
-
-    /** @return array<int, string> */
-    public function customFields(): array
-    {
-        return array_values(array_unique($this->filter->customFields));
     }
 }

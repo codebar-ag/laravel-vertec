@@ -10,9 +10,15 @@ use CodebarAg\Vertec\Support\Ocl;
 use CodebarAg\Vertec\Translations\AbsenceTypes\GetAbsenceTypesTranslation;
 use CodebarAg\Vertec\Translations\Translation;
 
+/**
+ * @extends QueryRequest<GetAbsenceTypesDto>
+ */
 class GetAbsenceTypesRequest extends QueryRequest
 {
-    public function __construct(protected readonly GetAbsenceTypesDto $filter = new GetAbsenceTypesDto) {}
+    public function __construct(GetAbsenceTypesDto $filter = new GetAbsenceTypesDto)
+    {
+        parent::__construct($filter);
+    }
 
     /** @return class-string<Translation> */
     protected function translation(): string
@@ -55,21 +61,5 @@ class GetAbsenceTypesRequest extends QueryRequest
             'typeName' => 'asString',
             'kindName' => $this->key('kind').'.asString',
         ];
-    }
-
-    public function limit(): ?int
-    {
-        return $this->filter->limit;
-    }
-
-    public function offset(): int
-    {
-        return $this->filter->offset;
-    }
-
-    /** @return array<int, string> */
-    public function customFields(): array
-    {
-        return array_values(array_unique($this->filter->customFields));
     }
 }

@@ -11,9 +11,15 @@ use CodebarAg\Vertec\Translations\Absences\GetAbsencesTranslation;
 use CodebarAg\Vertec\Translations\Translation;
 use DateTimeInterface;
 
+/**
+ * @extends QueryRequest<GetAbsencesDto>
+ */
 class GetAbsencesRequest extends QueryRequest
 {
-    public function __construct(protected readonly GetAbsencesDto $filter = new GetAbsencesDto) {}
+    public function __construct(GetAbsencesDto $filter = new GetAbsencesDto)
+    {
+        parent::__construct($filter);
+    }
 
     /** @return class-string<Translation> */
     protected function translation(): string
@@ -84,21 +90,5 @@ class GetAbsencesRequest extends QueryRequest
             'userAbbreviation' => sprintf("if %s then %s.oclAsType(%s).%s else '' endif", $isUser, $user, $userClass, $this->key('abbreviation')),
             'userIsUser' => sprintf("if %s then 'Y' else 'N' endif", $isUser),
         ];
-    }
-
-    public function limit(): ?int
-    {
-        return $this->filter->limit;
-    }
-
-    public function offset(): int
-    {
-        return $this->filter->offset;
-    }
-
-    /** @return array<int, string> */
-    public function customFields(): array
-    {
-        return array_values(array_unique($this->filter->customFields));
     }
 }

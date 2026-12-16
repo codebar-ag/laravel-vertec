@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace CodebarAg\Vertec\Dto\Projects;
 
+use CodebarAg\Vertec\Contracts\Filter;
 use DateTimeInterface;
 
-class GetProjectsDto
+class GetProjectsDto implements Filter
 {
     /**
      * @param  bool|null  $active  Only active (true) or only inactive (false) projects.

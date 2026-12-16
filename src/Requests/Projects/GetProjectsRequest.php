@@ -10,9 +10,15 @@ use CodebarAg\Vertec\Support\Ocl;
 use CodebarAg\Vertec\Translations\Projects\GetProjectsTranslation;
 use CodebarAg\Vertec\Translations\Translation;
 
+/**
+ * @extends QueryRequest<GetProjectsDto>
+ */
 class GetProjectsRequest extends QueryRequest
 {
-    public function __construct(protected readonly GetProjectsDto $filter = new GetProjectsDto) {}
+    public function __construct(GetProjectsDto $filter = new GetProjectsDto)
+    {
+        parent::__construct($filter);
+    }
 
     /** @return class-string<Translation> */
     protected function translation(): string
@@ -53,21 +59,5 @@ class GetProjectsRequest extends QueryRequest
             'managerAbbreviation' => $this->path('projectmanager.abbreviation'),
             'typeName' => $this->path('type.designation'),
         ];
-    }
-
-    public function limit(): ?int
-    {
-        return $this->filter->limit;
-    }
-
-    public function offset(): int
-    {
-        return $this->filter->offset;
-    }
-
-    /** @return array<int, string> */
-    public function customFields(): array
-    {
-        return array_values(array_unique($this->filter->customFields));
     }
 }

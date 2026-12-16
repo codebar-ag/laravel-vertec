@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CodebarAg\Vertec\Requests;
 
+use CodebarAg\Vertec\Contracts\Filter;
 use CodebarAg\Vertec\Exceptions\InvalidLanguageException;
 use CodebarAg\Vertec\Exceptions\UnknownKeyWordException;
 use CodebarAg\Vertec\Support\Ocl;
@@ -14,6 +15,9 @@ use Saloon\Enums\Method;
 use Saloon\Http\Request;
 use Saloon\Traits\Body\HasXmlBody;
 
+/**
+ * @template TFilter of Filter
+ */
 abstract class QueryRequest extends Request implements HasBody
 {
     use HasXmlBody;
@@ -22,6 +26,9 @@ abstract class QueryRequest extends Request implements HasBody
     public const string CUSTOM_FIELD_ALIAS = 'customField';
 
     protected Method $method = Method::POST;
+
+    /** @param  TFilter  $filter */
+    public function __construct(protected readonly Filter $filter) {}
 
     public function resolveEndpoint(): string
     {
@@ -104,13 +111,13 @@ abstract class QueryRequest extends Request implements HasBody
     /** The number of objects that are asked for at most. Null: all of them. */
     public function limit(): ?int
     {
-        return null;
+        return $this->filter->limit;
     }
 
     /** The number of objects that are skipped before the first one that is asked for. */
     public function offset(): int
     {
-        return 0;
+        return $this->filter->offset;
     }
 
     /**
@@ -128,7 +135,10 @@ abstract class QueryRequest extends Request implements HasBody
      *
      * @return array<int, string>
      */
-    abstract public function customFields(): array;
+    public function customFields(): array
+    {
+        return array_values(array_unique($this->filter->customFields));
+    }
 
     protected function defaultBody(): string
     {
