@@ -144,3 +144,8 @@ it('reads the custom fields by name and an empty one as null', function () {
         ->and(Value::customFields([]))->toBe([])
         ->and(Value::customFields(['customFields' => 'no list']))->toBe([]);
 });
+
+it('keeps every member but the object id and the custom fields', function () {
+    expect(Value::members(['objid' => '1', 'code' => 'A', 'active' => '', 'customFields' => ['A' => 'Text']]))
+        ->toBe(['code' => 'A', 'active' => '']);
+});

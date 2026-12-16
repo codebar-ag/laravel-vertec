@@ -7,7 +7,6 @@ namespace CodebarAg\Vertec\Dto\Absences;
 use Carbon\CarbonImmutable;
 use CodebarAg\Vertec\Exceptions\InvalidResponseException;
 use CodebarAg\Vertec\Support\Value;
-use Illuminate\Support\Arr;
 
 class AbsenceDto
 {
@@ -58,7 +57,7 @@ class AbsenceDto
             active: Value::bool($data, 'active'),
             modifiedAt: Value::nullableDateTime($data, 'modifiedDateTime'),
             customFields: Value::customFields($data),
-            values: Arr::except($data, ['objid', Value::CUSTOM_FIELDS]),
+            values: Value::members($data),
         );
     }
 }

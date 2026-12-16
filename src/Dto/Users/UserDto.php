@@ -6,7 +6,6 @@ namespace CodebarAg\Vertec\Dto\Users;
 
 use CodebarAg\Vertec\Exceptions\InvalidResponseException;
 use CodebarAg\Vertec\Support\Value;
-use Illuminate\Support\Arr;
 
 class UserDto
 {
@@ -34,7 +33,7 @@ class UserDto
             name: Value::nullableString($data, 'name'),
             abbreviation: Value::nullableString($data, 'abbreviation'),
             customFields: Value::customFields($data),
-            values: Arr::except($data, ['objid', Value::CUSTOM_FIELDS]),
+            values: Value::members($data),
         );
     }
 }

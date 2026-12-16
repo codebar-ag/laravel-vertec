@@ -36,6 +36,17 @@ final class Value
     }
 
     /**
+     * Every returned member as Vertec returned it, without the object id and the custom fields, which have a property of their own.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public static function members(array $data): array
+    {
+        return array_diff_key($data, ['objid' => true, self::CUSTOM_FIELDS => true]);
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      *
      * @throws InvalidResponseException

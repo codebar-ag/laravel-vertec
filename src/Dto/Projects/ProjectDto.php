@@ -7,7 +7,6 @@ namespace CodebarAg\Vertec\Dto\Projects;
 use Carbon\CarbonImmutable;
 use CodebarAg\Vertec\Exceptions\InvalidResponseException;
 use CodebarAg\Vertec\Support\Value;
-use Illuminate\Support\Arr;
 
 class ProjectDto
 {
@@ -62,7 +61,7 @@ class ProjectDto
             active: Value::nullableBool($data, 'active'),
             modifiedAt: Value::nullableDateTime($data, 'modifiedDateTime'),
             customFields: Value::customFields($data),
-            values: Arr::except($data, ['objid', Value::CUSTOM_FIELDS]),
+            values: Value::members($data),
         );
     }
 }
