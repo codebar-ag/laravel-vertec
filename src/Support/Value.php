@@ -13,6 +13,10 @@ final class Value
 {
     public const string CUSTOM_FIELDS = 'customFields';
 
+    private const string ISO_8601_DATE = '/^(\d{4})-(\d{2})-(\d{2})$/';
+
+    private const string ISO_8601_DATE_WITH_OPTIONAL_TIME_AND_ZONE = '/^(\d{4})-(\d{2})-(\d{2})([T ]([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?)?(Z|[+-]([01]\d|2[0-3]):?[0-5]\d)?$/';
+
     /**
      * @param  array<string, mixed>  $data
      * @return array<string, string|null>
@@ -133,7 +137,7 @@ final class Value
             return null;
         }
 
-        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $parts) !== 1 || ! checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+        if (! self::isDayOfTheCalendar(self::ISO_8601_DATE, $value)) {
             throw InvalidResponseException::invalid($key, $value);
         }
 
@@ -153,9 +157,7 @@ final class Value
             return null;
         }
 
-        $pattern = '/^(\d{4})-(\d{2})-(\d{2})([T ]([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?)?(Z|[+-]([01]\d|2[0-3]):?[0-5]\d)?$/';
-
-        if (preg_match($pattern, $value, $parts) !== 1 || ! checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+        if (! self::isDayOfTheCalendar(self::ISO_8601_DATE_WITH_OPTIONAL_TIME_AND_ZONE, $value)) {
             throw InvalidResponseException::invalid($key, $value);
         }
 
@@ -181,5 +183,16 @@ final class Value
     public static function reference(array $data, string $key): string
     {
         return self::nullableReference($data, $key) ?? throw InvalidResponseException::missing($key);
+    }
+
+    private static function isDayOfTheCalendar(string $pattern, string $value): bool
+    {
+        if (preg_match($pattern, $value, $parts) !== 1) {
+            return false;
+        }
+
+        [, $year, $month, $day] = $parts;
+
+        return checkdate((int) $month, (int) $day, (int) $year);
     }
 }
