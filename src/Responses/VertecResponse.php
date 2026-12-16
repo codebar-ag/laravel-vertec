@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CodebarAg\Vertec\Responses;
 
+use CodebarAg\Vertec\Contracts\Filter;
 use CodebarAg\Vertec\Requests\QueryRequest;
 use CodebarAg\Vertec\Support\Value;
 use Saloon\Http\Response;
@@ -80,9 +81,11 @@ abstract readonly class VertecResponse
         foreach ($this->message->children() as $object) {
             $values = $this->values($object);
 
-            if (is_array($values)) {
-                $objects[] = $this->withCustomFields($this->withKeyWords($values));
+            if (! is_array($values)) {
+                continue;
             }
+
+            $objects[] = $this->withCustomFields($this->withKeyWords($values));
         }
 
         return $objects;
@@ -94,8 +97,7 @@ abstract readonly class VertecResponse
      */
     private function withKeyWords(array $values): array
     {
-        $request = $this->response->getRequest();
-        $keyWords = $request instanceof QueryRequest ? $request->memberNames() : [];
+        $keyWords = $this->queryRequest()?->memberNames() ?? [];
         $named = [];
 
         foreach ($values as $name => $value) {
@@ -111,10 +113,9 @@ abstract readonly class VertecResponse
      */
     private function withCustomFields(array $values): array
     {
-        $request = $this->response->getRequest();
         $customFields = [];
 
-        foreach ($request instanceof QueryRequest ? $request->customFields() : [] as $position => $name) {
+        foreach ($this->queryRequest()?->customFields() ?? [] as $position => $name) {
             $alias = QueryRequest::CUSTOM_FIELD_ALIAS.$position;
             $customFields[$name] = $values[$alias] ?? null;
             unset($values[$alias]);
@@ -137,6 +138,14 @@ abstract readonly class VertecResponse
         }
 
         return $values;
+    }
+
+    /** @return QueryRequest<Filter>|null */
+    private function queryRequest(): ?QueryRequest
+    {
+        $request = $this->response->getRequest();
+
+        return $request instanceof QueryRequest ? $request : null;
     }
 
     private function parse(string $body): ?SimpleXMLElement
