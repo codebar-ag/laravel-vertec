@@ -7,6 +7,7 @@ namespace CodebarAg\Vertec\Responses;
 use CodebarAg\Vertec\Contracts\Filter;
 use CodebarAg\Vertec\Requests\QueryRequest;
 use CodebarAg\Vertec\Support\Value;
+use CodebarAg\Vertec\Support\Xml;
 use Saloon\Http\Response;
 use SimpleXMLElement;
 
@@ -20,7 +21,7 @@ abstract readonly class VertecResponse
 
     final protected function __construct(private Response $response)
     {
-        $this->message = $this->parse($response->body());
+        $this->message = Xml::message($response->body());
         $this->dto = $this->successful() ? array_map($this->toDto(...), $this->objects()) : null;
     }
 
@@ -38,9 +39,7 @@ abstract readonly class VertecResponse
 
     public function successful(): bool
     {
-        return $this->response->successful()
-            && $this->message !== null
-            && $this->message->getName() !== 'Fault';
+        return $this->response->successful() && Xml::isAnswer($this->message);
     }
 
     public function failed(): bool
@@ -146,25 +145,5 @@ abstract readonly class VertecResponse
         $request = $this->response->getRequest();
 
         return $request instanceof QueryRequest ? $request : null;
-    }
-
-    private function parse(string $body): ?SimpleXMLElement
-    {
-        if (trim($body) === '') {
-            return null;
-        }
-
-        $previous = libxml_use_internal_errors(true);
-        $envelope = simplexml_load_string($body);
-        libxml_clear_errors();
-        libxml_use_internal_errors($previous);
-
-        if ($envelope === false) {
-            return null;
-        }
-
-        $messages = $envelope->xpath('/*/*[local-name()="Body"]/*') ?: [];
-
-        return $messages[0] ?? null;
     }
 }

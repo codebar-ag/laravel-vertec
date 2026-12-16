@@ -20,6 +20,8 @@
     "require": {
         "php": "^8.5",
         "illuminate/contracts": "^13.0",
+        "saloonphp/cache-plugin": "^3.1",
+        "saloonphp/laravel-plugin": "^4.0|^5.0",
         "saloonphp/saloon": "^4.0",
         "spatie/laravel-package-tools": "^1.16"
     },
@@ -31,8 +33,6 @@
         "orchestra/testbench": "^11.0",
         "pestphp/pest": "^4.0|^5.0",
         "pestphp/pest-plugin-laravel": "^4.0|^5.0",
-        "saloonphp/cache-plugin": "^3.1",
-        "saloonphp/laravel-plugin": "^4.0|^5.0",
         "spatie/ray": "^1.28"
     },
     "autoload": {

@@ -10,6 +10,9 @@ use CodebarAg\Vertec\Dto\Users\GetUsersDto;
 use CodebarAg\Vertec\Requests\QueryRequest;
 use CodebarAg\Vertec\Responses\VertecResponse;
 use CodebarAg\Vertec\Translations\Translation;
+use Saloon\CachePlugin\Contracts\Cacheable;
+use Saloon\CachePlugin\Traits\HasCaching;
+use Saloon\Http\Request;
 
 arch('no debugging functions are used')
     ->expect(['dd', 'dump', 'ray', 'var_dump'])
@@ -33,6 +36,12 @@ arch('requests have the suffix Request and are query requests')
     ->toHaveSuffix('Request')
     ->toExtend(QueryRequest::class)
     ->ignoring(QueryRequest::class);
+
+arch('every request is a Saloon request that is cached')
+    ->expect('CodebarAg\Vertec\Requests')
+    ->toExtend(Request::class)
+    ->toImplement(Cacheable::class)
+    ->toUseTrait(HasCaching::class);
 
 arch('responses have the suffix Response and are Vertec responses')
     ->expect('CodebarAg\Vertec\Responses')

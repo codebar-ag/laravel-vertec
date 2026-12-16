@@ -41,3 +41,32 @@ it('rejects a text that is not valid UTF-8', function () {
     // Act & Assert
     Xml::element('ocl', "code = 'A\xff'");
 })->throws(InvalidFilterException::class, 'A text that is sent to Vertec must be valid UTF-8.');
+
+it('reads the message of an envelope', function () {
+    // Act
+    $message = Xml::message('<Envelope><Body><QueryResponse><Project/></QueryResponse></Body></Envelope>');
+
+    // Assert
+    expect($message?->getName())->toBe('QueryResponse')
+        ->and(Xml::isAnswer($message))->toBeTrue();
+});
+
+it('has no message for a body that is no envelope', function (string $body) {
+    // Act & Assert
+    expect(Xml::message($body))->toBeNull()
+        ->and(Xml::isAnswer(Xml::message($body)))->toBeFalse();
+})->with([
+    'empty' => [''],
+    'blank' => [" \n"],
+    'not xml' => ['<html>'],
+    'envelope without a body' => ['<Envelope/>'],
+]);
+
+it('takes a fault for no answer', function () {
+    // Act
+    $message = Xml::message('<Envelope><Body><Fault><faultcode>Client</faultcode></Fault></Body></Envelope>');
+
+    // Assert
+    expect($message?->getName())->toBe('Fault')
+        ->and(Xml::isAnswer($message))->toBeFalse();
+});

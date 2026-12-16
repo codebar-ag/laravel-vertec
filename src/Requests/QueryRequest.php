@@ -10,17 +10,30 @@ use CodebarAg\Vertec\Exceptions\UnknownKeyWordException;
 use CodebarAg\Vertec\Support\Ocl;
 use CodebarAg\Vertec\Support\Xml;
 use CodebarAg\Vertec\Translations\Translation;
+use Illuminate\Support\Facades\Cache;
+use Saloon\CachePlugin\Contracts\Cacheable;
+use Saloon\CachePlugin\Contracts\Driver;
+use Saloon\CachePlugin\Drivers\LaravelCacheDriver;
+use Saloon\CachePlugin\Helpers\CacheKeyHelper;
+use Saloon\CachePlugin\Traits\HasCaching;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
+use Saloon\Http\PendingRequest;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 use Saloon\Traits\Body\HasXmlBody;
 
 /** @template TFilter of Filter */
-abstract class QueryRequest extends Request implements HasBody
+abstract class QueryRequest extends Request implements Cacheable, HasBody
 {
+    use HasCaching {
+        bootHasCaching as private bootCacheWithALifetime;
+    }
     use HasXmlBody;
 
     public const string CUSTOM_FIELD_ALIAS = 'customField';
+
+    private const int DEFAULT_CACHE_LIFETIME_IN_SECONDS = 60;
 
     protected Method $method = Method::POST;
 
@@ -30,6 +43,45 @@ abstract class QueryRequest extends Request implements HasBody
     public function resolveEndpoint(): string
     {
         return '/xml';
+    }
+
+    public function bootHasCaching(PendingRequest $pendingRequest): void
+    {
+        if ($this->cacheExpiryInSeconds() === 0) {
+            return;
+        }
+
+        $this->bootCacheWithALifetime($pendingRequest);
+    }
+
+    public function resolveCacheDriver(): Driver
+    {
+        $store = config('vertec.cache_store');
+
+        return new LaravelCacheDriver(Cache::store(is_string($store) && $store !== '' ? $store : null));
+    }
+
+    public function cacheExpiryInSeconds(): int
+    {
+        $lifetime = config('vertec.cache_lifetime');
+
+        return is_numeric($lifetime) && (int) $lifetime >= 0 ? (int) $lifetime : self::DEFAULT_CACHE_LIFETIME_IN_SECONDS;
+    }
+
+    public function hasRequestFailed(Response $response): ?bool
+    {
+        return Xml::isAnswer(Xml::message($response->body())) ? null : true;
+    }
+
+    protected function cacheKey(PendingRequest $pendingRequest): string
+    {
+        return CacheKeyHelper::create($pendingRequest).$this->body()->all();
+    }
+
+    /** @return array<int, Method> */
+    protected function getCacheableMethods(): array
+    {
+        return [Method::POST];
     }
 
     /** @return class-string<Translation> */
