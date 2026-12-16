@@ -24,7 +24,7 @@ class VertecConnector extends Connector
 {
     use HasTimeout;
 
-    private const float DEFAULT_TIMEOUT = 30.0;
+    private const float DEFAULT_TIMEOUT_IN_SECONDS = 30.0;
 
     public function resolveBaseUrl(): string
     {
@@ -35,15 +35,15 @@ class VertecConnector extends Connector
 
     public function getConnectTimeout(): float
     {
-        return $this->seconds(config('vertec.connect_timeout')) ?? self::DEFAULT_TIMEOUT;
+        return $this->secondsAboveZero(config('vertec.connect_timeout')) ?? self::DEFAULT_TIMEOUT_IN_SECONDS;
     }
 
     public function getRequestTimeout(): float
     {
-        return $this->seconds(config('vertec.request_timeout')) ?? self::DEFAULT_TIMEOUT;
+        return $this->secondsAboveZero(config('vertec.request_timeout')) ?? self::DEFAULT_TIMEOUT_IN_SECONDS;
     }
 
-    private function seconds(mixed $value): ?float
+    private function secondsAboveZero(mixed $value): ?float
     {
         return is_numeric($value) && (float) $value > 0 ? (float) $value : null;
     }
