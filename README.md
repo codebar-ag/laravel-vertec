@@ -21,6 +21,7 @@ The scope is deliberately small: it covers what we need today, and no further en
 - [Laravel Boost Skill](#-laravel-boost-skill)
 - [Usage](#-usage)
   - [Response Handling](#response-handling)
+  - [Caching](#caching)
   - [Users](#users)
   - [Absences](#absences)
   - [Absence Types](#absence-types)
@@ -81,6 +82,13 @@ VERTEC_CONNECT_TIMEOUT=30
 VERTEC_REQUEST_TIMEOUT=120
 ```
 
+The answer of Vertec to a request is kept in the cache for 60 seconds. Set the lifetime, in seconds, and the cache store; a lifetime of `0` turns the cache off, and without a store the default cache store of your application is used. See [Caching](#caching).
+
+```dotenv
+VERTEC_CACHE_LIFETIME=300
+VERTEC_CACHE_STORE=redis
+```
+
 ## 🤖 Laravel Boost Skill
 
 This package includes a [Laravel Boost](https://laravel.com/docs/boost) skill. If you use Laravel Boost in your project, the skill is automatically installed when you run:
@@ -114,6 +122,22 @@ A request has failed when the HTTP status is not successful or when Vertec answe
 
 The DTOs are typed after the Vertec class model: what every object has (the object id, and for an absence its first day and active flag) is never `null`; the user of an absence is `null` when the absence belongs to a group. Should Vertec return an object without such a value, mapping it throws an `InvalidResponseException`.
 
+### Caching
+
+Every request is cached: the same request, with the same filter and the same API token, is answered from the cache until the lifetime of `VERTEC_CACHE_LIFETIME` is over (60 seconds by default, `0` turns the cache off). A request that has failed, by its HTTP status or with a fault, is never cached.
+
+To get what Vertec holds right now, send the request yourself. `invalidateCache()` asks Vertec and renews the cache with the answer, `disableCaching()` asks Vertec and leaves the cache as it is:
+
+```php
+use CodebarAg\Vertec\Requests\Projects\GetProjectsRequest;
+use CodebarAg\Vertec\Responses\Projects\ProjectResponse;
+use CodebarAg\Vertec\VertecConnector;
+
+$request = (new GetProjectsRequest)->invalidateCache();
+
+$response = ProjectResponse::collectionFromResponse((new VertecConnector)->send($request));
+```
+
 ### Users
 
 ```php
@@ -136,6 +160,7 @@ $absences = $response->dto(); // AbsenceDto[]
 $absences[0]->id;               // Vertec object id
 $absences[0]->userId;           // object id of the user the absence belongs to, matches UserDto::$id; null when the absence belongs to a group
 $absences[0]->userAbbreviation; // abbreviation of that user; null when the absence belongs to a group
+$absences[0]->groupId;          // object id of the group the absence belongs to; null when it belongs to a user or to no one
 $absences[0]->typeId;           // object id of the absence type; null when the absence has none
 $absences[0]->typeCode;         // code of the absence type, for example "VAC"
 $absences[0]->typeName;         // name of the absence type in the language of the API user, for example "Ferien"
@@ -203,12 +228,13 @@ use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
 // Vacation of one user that touches the current month
 $response = Vertec::getAbsences(new GetAbsencesDto(
     userId: '1001',                      // Vertec object id of the user
-    from: now()->startOfMonth(),         // absences that end on or after this day
-    to: now()->endOfMonth(),             // absences that start on or before this day
+    from: today(config('vertec.timezone'))->startOfMonth(), // absences that end on or after this day
+    to: today(config('vertec.timezone'))->endOfMonth(),     // absences that start on or before this day
     typeCode: 'VAC',                     // code of the absence type
     active: true,                        // true: only active, false: only inactive
     hasUser: true,                       // true: only absences of a user, false: only those of a group or of no one
     typeIds: ['1002', '1003'],           // absences of one of these absence types (Vertec object ids)
+    typeCodes: ['VAC', 'COMP'],          // absences of one of these absence types (codes)
 ));
 
 $response = Vertec::getProjects(new GetProjectsDto(
@@ -223,9 +249,9 @@ $response = Vertec::getUsers(new GetUsersDto(
 ));
 ```
 
-`from` and `to` take any `DateTimeInterface` (Carbon included); only the day is used. An absence matches when it overlaps the period, so an absence from 28 November to 3 December is found with `from` 1 December. `startsFrom` is stricter: it only selects absences whose first day is that day or later, so the same absence is not found with `startsFrom` 1 December.
+`from` and `to` take any `DateTimeInterface` (Carbon included); only the day is used. An absence matches when it overlaps the period, so an absence from 28 November to 3 December is found with `from` 1 December. `startsFrom` is stricter: it only selects absences whose first day is that day or later, so the same absence is not found with `startsFrom` 1 December. The day is taken as it is passed, so pass it in the time zone of your Vertec instance when your application runs in another one: `today(config('vertec.timezone'))`.
 
-An absence belongs to a user, to a group of users or to no one. With `hasUser: true` you only get the ones with a `userId`. `typeIds` takes the object ids of absence types. A custom field of the type is no custom field of the absence, so read the types first when you need to pick them by one, for example one that marks the approved types:
+An absence belongs to a user, to a group of users or to no one. With `hasUser: true` you only get the ones with a `userId`. An absence of a group has a `groupId` in its place, for example company holidays that count for every member of the group. `typeIds` takes the object ids of absence types, `typeCodes` their codes; an object id differs from one Vertec instance to another, a code does not. A custom field of the type is no custom field of the absence, so read the types first when you need to pick them by one, for example one that marks the approved types:
 
 ```php
 use CodebarAg\Vertec\Dto\Absences\GetAbsencesDto;
