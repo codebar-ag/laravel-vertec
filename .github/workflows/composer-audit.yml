@@ -20,7 +20,7 @@ concurrency:
 jobs:
   composer-audit:
     name: composer audit
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.USE_GITHUB_RUNNER == 'true' && fromJSON('{"labels":["ubuntu-latest"]}') || fromJSON('{"group":"Default"}') }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1

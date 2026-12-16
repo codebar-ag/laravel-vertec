@@ -16,7 +16,7 @@ jobs:
   # PHPStan runs on every supported PHP minor (versions.conf PHP_MATRIX), like the run-tests matrix.
   analyse:
     name: phpstan - P${{ matrix.php }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.USE_GITHUB_RUNNER == 'true' && fromJSON('{"labels":["ubuntu-latest"]}') || fromJSON('{"group":"Default"}') }}
     timeout-minutes: 5
     strategy:
       fail-fast: false
@@ -43,7 +43,7 @@ jobs:
     name: phpstan
     needs: analyse
     if: ${{ always() }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.USE_GITHUB_RUNNER == 'true' && fromJSON('{"labels":["ubuntu-latest"]}') || fromJSON('{"group":"Default"}') }}
     timeout-minutes: 5
     steps:
       - name: All PHP versions passed
