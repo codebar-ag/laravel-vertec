@@ -38,6 +38,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Vertec Language
+    |--------------------------------------------------------------------------
+    |
+    | The language your Vertec instance names its classes and members in:
+    | "en" for English, "de" for German. The requests ask Vertec with the
+    | names of this language. The DTOs are the same in every language.
+    | German is used when nothing is set.
+    |
+    */
+    'language' => env('VERTEC_LANGUAGE', 'de'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Vertec Timeouts
     |--------------------------------------------------------------------------
     |

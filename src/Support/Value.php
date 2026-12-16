@@ -86,6 +86,16 @@ final class Value
      *
      * @throws InvalidResponseException
      */
+    public static function int(array $data, string $key): int
+    {
+        return self::nullableInt($data, $key) ?? throw InvalidResponseException::missing($key);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws InvalidResponseException
+     */
     public static function nullableInt(array $data, string $key): ?int
     {
         $value = self::nullableString($data, $key);

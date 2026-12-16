@@ -32,6 +32,7 @@ it('can perform the request', function () {
     ]);
 
     $connector = new VertecConnector;
+
     $response = $connector->send(new GetProjectsRequest);
 
     Saloon::assertSent(GetProjectsRequest::class);
@@ -73,3 +74,16 @@ it('asks for custom fields', function () {
 it('rejects a custom field name that would change the query', function () {
     (string) (new GetProjectsRequest(new GetProjectsDto(customFields: ["x') or ('"])))->body();
 })->throws(InvalidArgumentException::class);
+
+it('asks in German when the language is German', function () {
+    config()->set('vertec.language', 'de');
+
+    expect((string) (new GetProjectsRequest(new GetProjectsDto(active: true, code: 'RND-001', typeContains: 'Prod')))->body())->toBe(
+        '<Envelope><Body><Query>'
+        .'<Selection><ocl>projekt-&gt;select((aktiv) and (code = &apos;RND-001&apos;) and (typ.bezeichnung-&gt;sqlLike(&apos;%Prod%&apos;)))</ocl></Selection>'
+        .'<Resultdef><member>code</member><member>betreffend</member><member>beschrieb</member><member>projektnummer</member><member>dokPfad</member><member>projektleiter</member><member>typ</member><member>aktiv</member><member>modifiedDateTime</member>'
+        .'<expression><alias>managerAbbreviation</alias><ocl>projektleiter.kuerzel</ocl></expression>'
+        .'<expression><alias>typeName</alias><ocl>typ.bezeichnung</ocl></expression></Resultdef>'
+        .'</Query></Body></Envelope>'
+    );
+});

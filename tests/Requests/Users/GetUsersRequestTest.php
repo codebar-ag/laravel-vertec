@@ -30,6 +30,7 @@ it('can perform the request', function () {
     ]);
 
     $connector = new VertecConnector;
+
     $response = $connector->send(new GetUsersRequest);
 
     Saloon::assertSent(GetUsersRequest::class);
@@ -56,5 +57,16 @@ it('asks for custom fields', function () {
 
     expect((string) $request->body())->toContain(
         '<expression><alias>customField0</alias><ocl>customFieldAsString(&apos;User_Category&apos;)</ocl></expression></Resultdef>'
+    );
+});
+
+it('asks in German when the language is German', function () {
+    config()->set('vertec.language', 'de');
+
+    expect((string) (new GetUsersRequest(new GetUsersDto(active: true)))->body())->toBe(
+        '<Envelope><Body><Query>'
+        .'<Selection><ocl>projektbearbeiter-&gt;select((aktiv))</ocl></Selection>'
+        .'<Resultdef><member>name</member><member>kuerzel</member></Resultdef>'
+        .'</Query></Body></Envelope>'
     );
 });

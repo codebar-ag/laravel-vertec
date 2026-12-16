@@ -17,8 +17,8 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /*
- * The fixtures in "German" are recorded from a Vertec instance that names its model in German:
- * it is asked with the English names like any other, but answers with the German ones.
+ * The fixtures in "German" are recorded from a Vertec instance that names its model in German.
+ * It answers with the German names, whether it is asked in German (vertec.language "de") or in English.
  * "composer fixtures:record" leaves them alone, as it records from an instance that answers in English.
  */
 
@@ -29,6 +29,10 @@ function germanAnswer(Request $request, string $fixture): Response
 
     return $connector->send($request);
 }
+
+beforeEach(function () {
+    config()->set('vertec.language', 'de');
+});
 
 it('reads users from an instance that answers with German names', function () {
     $response = UserResponse::collectionFromResponse(germanAnswer(new GetUsersRequest(new GetUsersDto(limit: 3)), 'get-users'));
@@ -82,6 +86,14 @@ it('reads absences from an instance that answers with German names', function ()
         ->and($absence?->active)->toBeTrue()
         ->and($absence?->modifiedAt?->toDateTimeString())->toBe('2026-01-01 12:00:01')
         ->and($absence?->values)->toHaveKeys(['user', 'entryDate', 'endDate'])->not->toHaveKey('bearbeiter');
+});
+
+it('reads the German names when it asked in English', function () {
+    config()->set('vertec.language', 'en');
+
+    $response = UserResponse::collectionFromResponse(germanAnswer(new GetUsersRequest(new GetUsersDto(limit: 3)), 'get-users'));
+
+    expect($response->dto()[0]->abbreviation)->toBe('E1');
 });
 
 it('tells the German names apart from the English ones whatever their case', function () {

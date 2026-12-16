@@ -144,3 +144,18 @@ it('rejects a custom field filter that cannot be asked for', function (array $va
     'a quote in the name' => [["x') or ('" => 'Text']],
     'a quote in the text' => [['Proj_Category' => "x' or 'a' = 'a"]],
 ])->throws(InvalidArgumentException::class);
+
+it('builds the conditions for one of several texts and for a whole number', function () {
+    expect(Ocl::whereStringIn('code', ['VAC', 'ILL', 'VAC']))->toBe("(code = 'VAC') or (code = 'ILL')")
+        ->and(Ocl::whereStringIn('code', []))->toBeNull()
+        ->and(Ocl::whereInt('kind', 0))->toBe('kind = 0')
+        ->and(Ocl::whereInt('kind', -1))->toBe('kind = -1')
+        ->and(Ocl::whereInt('kind', null))->toBeNull();
+});
+
+it('rejects a text that cannot be asked for among several', function (array $values) {
+    Ocl::whereStringIn('code', $values);
+})->with([
+    'an empty text' => [['VAC', '']],
+    'a quote in the text' => [['VAC', "x' or 'a' = 'a"]],
+])->throws(InvalidArgumentException::class);

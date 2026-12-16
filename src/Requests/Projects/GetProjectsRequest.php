@@ -7,51 +7,38 @@ namespace CodebarAg\Vertec\Requests\Projects;
 use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
 use CodebarAg\Vertec\Requests\QueryRequest;
 use CodebarAg\Vertec\Support\Ocl;
+use CodebarAg\Vertec\Translations\Projects\GetProjectsTranslation;
+use CodebarAg\Vertec\Translations\Translation;
 
 class GetProjectsRequest extends QueryRequest
 {
     public function __construct(protected readonly GetProjectsDto $filter = new GetProjectsDto) {}
 
+    /** @return class-string<Translation> */
+    protected function translation(): string
+    {
+        return GetProjectsTranslation::class;
+    }
+
     protected function ocl(): string
     {
-        return Ocl::select('project', [
-            Ocl::whereFlag('active', $this->filter->active),
-            Ocl::whereString('code', $this->filter->code),
-            Ocl::whereContains('type.designation', $this->filter->typeContains),
-            Ocl::whereAtOrAfter('modifiedDateTime', $this->filter->modifiedSince),
+        return Ocl::select($this->objects('project'), [
+            Ocl::whereFlag($this->key('active'), $this->filter->active),
+            Ocl::whereString($this->key('code'), $this->filter->code),
+            Ocl::whereContains($this->path('type.designation'), $this->filter->typeContains),
+            Ocl::whereAtOrAfter($this->key('modifiedDateTime'), $this->filter->modifiedSince),
             Ocl::whereCustomFields($this->filter->whereCustomFields),
         ]);
     }
 
     /**
-     * The members are asked for by their English names: code, regarding, description, project number, document path,
-     * project manager, project type, active, last change.
+     * Code, regarding, description, project number, document path, project manager, project type, active, last change.
      *
-     * @return array<string, string>
+     * @return array<int, string>
      */
     protected function members(): array
     {
-        return [
-            'code' => 'code',
-            'regarding' => 'betreffend',
-            'description' => 'beschrieb',
-            'projectnumber' => 'projektnummer',
-            'docPath' => 'dokPfad',
-            'projectmanager' => 'projektleiter',
-            'type' => 'typ',
-            'active' => 'aktiv',
-            'modifiedDateTime' => 'modifiedDateTime',
-        ];
-    }
-
-    public function limit(): ?int
-    {
-        return $this->filter->limit;
-    }
-
-    public function offset(): int
-    {
-        return $this->filter->offset;
+        return ['code', 'regarding', 'description', 'projectnumber', 'docPath', 'projectmanager', 'type', 'active', 'modifiedDateTime'];
     }
 
     /**
@@ -63,9 +50,19 @@ class GetProjectsRequest extends QueryRequest
     protected function expressions(): array
     {
         return [
-            'managerAbbreviation' => 'projectmanager.abbreviation',
-            'typeName' => 'type.designation',
+            'managerAbbreviation' => $this->path('projectmanager.abbreviation'),
+            'typeName' => $this->path('type.designation'),
         ];
+    }
+
+    public function limit(): ?int
+    {
+        return $this->filter->limit;
+    }
+
+    public function offset(): int
+    {
+        return $this->filter->offset;
     }
 
     /** @return array<int, string> */

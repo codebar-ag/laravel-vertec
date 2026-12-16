@@ -7,26 +7,31 @@ namespace CodebarAg\Vertec\Requests\Users;
 use CodebarAg\Vertec\Dto\Users\GetUsersDto;
 use CodebarAg\Vertec\Requests\QueryRequest;
 use CodebarAg\Vertec\Support\Ocl;
+use CodebarAg\Vertec\Translations\Translation;
+use CodebarAg\Vertec\Translations\Users\GetUsersTranslation;
 
 class GetUsersRequest extends QueryRequest
 {
     public function __construct(protected readonly GetUsersDto $filter = new GetUsersDto) {}
 
+    /** @return class-string<Translation> */
+    protected function translation(): string
+    {
+        return GetUsersTranslation::class;
+    }
+
     protected function ocl(): string
     {
-        return Ocl::select('user', [
-            Ocl::whereFlag('active', $this->filter->active),
+        return Ocl::select($this->objects('user'), [
+            Ocl::whereFlag($this->key('active'), $this->filter->active),
             Ocl::whereCustomFields($this->filter->whereCustomFields),
         ]);
     }
 
-    /** @return array<string, string> */
+    /** @return array<int, string> */
     protected function members(): array
     {
-        return [
-            'name' => 'name',
-            'abbreviation' => 'kuerzel',
-        ];
+        return ['name', 'abbreviation'];
     }
 
     public function limit(): ?int

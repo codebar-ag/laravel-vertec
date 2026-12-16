@@ -12,6 +12,7 @@ class GetAbsencesDto
      * @param  string|null  $userId  Only absences of this user (Vertec object id).
      * @param  DateTimeInterface|null  $from  Only absences that end on or after this day.
      * @param  DateTimeInterface|null  $to  Only absences that start on or before this day.
+     * @param  DateTimeInterface|null  $startsFrom  Only absences whose first day is this day or later. Unlike $from, an absence that began before this day and still runs on it is left out.
      * @param  string|null  $typeCode  Only absences of the type with this code, for example "VAC".
      * @param  bool|null  $active  Only active (true) or only inactive (false) absences.
      * @param  bool|null  $hasUser  Only absences of a user (true), or only those of a group of users or of no one (false).
@@ -25,6 +26,7 @@ class GetAbsencesDto
         public readonly ?string $userId = null,
         public readonly ?DateTimeInterface $from = null,
         public readonly ?DateTimeInterface $to = null,
+        public readonly ?DateTimeInterface $startsFrom = null,
         public readonly ?string $typeCode = null,
         public readonly ?bool $active = null,
         public readonly ?bool $hasUser = null,

@@ -36,6 +36,7 @@ it('can perform the request', function () {
     ]);
 
     $connector = new VertecConnector;
+
     $response = $connector->send(new GetAbsencesRequest);
 
     Saloon::assertSent(GetAbsencesRequest::class);
@@ -52,6 +53,8 @@ it('filters the absences', function (GetAbsencesDto $filter, string $ocl) {
     'user' => [fn () => new GetAbsencesDto(userId: '1001'), 'absence->select((user.objid = 1001))'],
     'from' => [fn () => new GetAbsencesDto(from: new DateTimeImmutable('2026-12-01')), "absence->select(((endDate >= encodeDate(2026,12,1)) or ((endDate.asString = '') and (entryDate >= encodeDate(2026,12,1)))))"],
     'to' => [fn () => new GetAbsencesDto(to: new DateTimeImmutable('2026-12-31')), 'absence->select((entryDate <= encodeDate(2026,12,31)))'],
+    'starts from' => [fn () => new GetAbsencesDto(startsFrom: new DateTimeImmutable('2026-12-01')), 'absence->select((entryDate >= encodeDate(2026,12,1)))'],
+    'starts from and active' => [fn () => new GetAbsencesDto(startsFrom: new DateTimeImmutable('2026-12-01'), active: true), 'absence->select((entryDate >= encodeDate(2026,12,1)) and (active))'],
     'type' => [fn () => new GetAbsencesDto(typeCode: 'VAC'), "absence->select((typelink.code = 'VAC'))"],
     'inactive' => [fn () => new GetAbsencesDto(active: false), 'absence->select((not active))'],
     'user and active' => [fn () => new GetAbsencesDto(userId: '1001', active: true), 'absence->select((user.objid = 1001) and (active))'],
@@ -77,5 +80,32 @@ it('asks for custom fields after its own expressions', function () {
         .'<expression><alias>userIsUser</alias><ocl>if user.oclIsKindOf(User) then &apos;Y&apos; else &apos;N&apos; endif</ocl></expression>'
         .'<expression><alias>customField0</alias><ocl>customFieldAsString(&apos;Abw_Bemerkung&apos;)</ocl></expression>'
         .'</Resultdef>'
+    );
+});
+
+it('asks in German when the language is German', function () {
+    config()->set('vertec.language', 'de');
+
+    $filter = new GetAbsencesDto(userId: '1001', from: new DateTimeImmutable('2026-12-01'), startsFrom: new DateTimeImmutable('2026-11-01'), typeCode: 'VAC', hasUser: true, typeIds: ['1002']);
+
+    expect((string) (new GetAbsencesRequest($filter))->body())->toBe(
+        '<Envelope><Body><Query>'
+        .'<Selection><ocl>'.htmlspecialchars(
+            'abwesenheit->select((bearbeiter.objid = 1001)'
+            ." and ((bisDatum >= encodeDate(2026,12,1)) or ((bisDatum.asString = '') and (datum >= encodeDate(2026,12,1))))"
+            .' and (datum >= encodeDate(2026,11,1))'
+            ." and (typlink.code = 'VAC')"
+            .' and (bearbeiter.oclIsKindOf(Projektbearbeiter))'
+            .' and ((typlink.objid = 1002)))',
+            ENT_XML1 | ENT_QUOTES
+        ).'</ocl></Selection>'
+        .'<Resultdef>'
+        .'<member>bearbeiter</member><member>typlink</member><member>datum</member><member>bisDatum</member><member>minutenAbwesend</member><member>aktiv</member><member>modifiedDateTime</member>'
+        .'<expression><alias>typeCode</alias><ocl>typlink.code</ocl></expression>'
+        .'<expression><alias>typeName</alias><ocl>typlink.asString</ocl></expression>'
+        .'<expression><alias>userAbbreviation</alias><ocl>if bearbeiter.oclIsKindOf(Projektbearbeiter) then bearbeiter.oclAsType(Projektbearbeiter).kuerzel else &apos;&apos; endif</ocl></expression>'
+        .'<expression><alias>userIsUser</alias><ocl>if bearbeiter.oclIsKindOf(Projektbearbeiter) then &apos;Y&apos; else &apos;N&apos; endif</ocl></expression>'
+        .'</Resultdef>'
+        .'</Query></Body></Envelope>'
     );
 });

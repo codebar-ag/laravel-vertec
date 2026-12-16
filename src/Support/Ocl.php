@@ -108,6 +108,26 @@ final class Ocl
     }
 
     /**
+     * The member is exactly one of these texts. Null when no text is given.
+     *
+     * @param  array<int, string>  $values
+     */
+    public static function whereStringIn(string $member, array $values): ?string
+    {
+        return self::anyOf(...array_map(fn (string $value): ?string => self::whereString($member, $value), array_values(array_unique($values))));
+    }
+
+    /** The member is this whole number. Null when no number is given. */
+    public static function whereInt(string $member, ?int $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        return sprintf('%s = %d', $member, $value);
+    }
+
+    /**
      * The text member contains this text, upper and lower case are told apart. Null when no text is given.
      *
      * "%" (any text) and "_" (any single character) in the text are wildcards of Vertec.

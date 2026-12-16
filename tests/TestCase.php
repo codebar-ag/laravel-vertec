@@ -31,6 +31,7 @@ class TestCase extends Orchestra
         $record = filter_var(getenv('RECORD_FIXTURES') ?: false, FILTER_VALIDATE_BOOLEAN);
 
         $app['config']->set('vertec.url', $record ? $this->resolveEnvValue('VERTEC_URL') : 'https://vertec.test');
+        $app['config']->set('vertec.language', 'en');
         $app['config']->set('vertec.api_token', $record ? $this->resolveEnvValue('VERTEC_API_TOKEN') : 'fake-token');
     }
 }

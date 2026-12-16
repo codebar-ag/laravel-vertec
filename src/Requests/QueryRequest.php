@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace CodebarAg\Vertec\Requests;
 
+use CodebarAg\Vertec\Exceptions\InvalidLanguageException;
+use CodebarAg\Vertec\Exceptions\UnknownKeyWordException;
 use CodebarAg\Vertec\Support\Ocl;
 use CodebarAg\Vertec\Support\Xml;
+use CodebarAg\Vertec\Translations\Translation;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
@@ -25,29 +28,77 @@ abstract class QueryRequest extends Request implements HasBody
         return '/xml';
     }
 
+    /**
+     * The translation of this request: it knows the names of its classes and members in every language.
+     *
+     * @return class-string<Translation>
+     */
+    abstract protected function translation(): string;
+
+    /**
+     * The name of a member in the configured language (vertec.language).
+     *
+     * @throws InvalidLanguageException
+     * @throws UnknownKeyWordException
+     */
+    protected function key(string $key): string
+    {
+        return $this->translation()::key($key, Translation::language());
+    }
+
+    /**
+     * The name of a class in the configured language.
+     *
+     * @throws InvalidLanguageException
+     * @throws UnknownKeyWordException
+     */
+    protected function class(string $key): string
+    {
+        return $this->translation()::class($key, Translation::language());
+    }
+
+    /**
+     * All objects of a class in the configured language, for the selection of a query.
+     *
+     * @throws InvalidLanguageException
+     * @throws UnknownKeyWordException
+     */
+    protected function objects(string $key): string
+    {
+        return $this->translation()::objects($key, Translation::language());
+    }
+
+    /**
+     * A path from member to member in the configured language.
+     *
+     * @throws InvalidLanguageException
+     * @throws UnknownKeyWordException
+     */
+    protected function path(string $path): string
+    {
+        return $this->translation()::path($path, Translation::language());
+    }
+
     /** The objects that are asked for, before they are cut to a page. */
     abstract protected function ocl(): string;
 
     /**
-     * The members that are read for every object: the English name of each member, with its German name.
+     * The key words of the members that are read for every object, see translation().
      *
-     * A member is asked for by its English name. A Vertec instance that still names its model in German
-     * understands that name, but returns the value under the German name, see germanNames().
+     * A member is asked for by its name in the configured language (vertec.language).
      *
-     * @return array<string, string>
+     * @return array<int, string>
      */
     abstract protected function members(): array;
 
     /**
-     * The German names of the members that are asked for, in lower case, with the English name each stands for.
+     * The names the members that are asked for can be returned under, in lower case, with the key word each stands for.
      *
      * @return array<string, string>
      */
-    public function germanNames(): array
+    public function memberNames(): array
     {
-        return collect($this->members())
-            ->mapWithKeys(fn (string $german, string $english): array => [strtolower($german) => $english])
-            ->all();
+        return $this->translation()::names($this->members());
     }
 
     /** The number of objects that are asked for at most. Null: all of them. */
@@ -91,8 +142,8 @@ abstract class QueryRequest extends Request implements HasBody
 
     private function memberElements(): string
     {
-        return collect(array_keys($this->members()))
-            ->map(fn (string $member): string => Xml::element('member', $member))
+        return collect($this->members())
+            ->map(fn (string $key): string => Xml::element('member', $this->key($key)))
             ->implode('');
     }
 
