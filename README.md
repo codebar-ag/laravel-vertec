@@ -5,7 +5,7 @@
 [![GitHub Tests](https://github.com/codebar-ag/laravel-vertec/actions/workflows/run-tests.yml/badge.svg?branch=main)](https://github.com/codebar-ag/laravel-vertec/actions/workflows/run-tests.yml)
 [![GitHub Code Style](https://github.com/codebar-ag/laravel-vertec/actions/workflows/fix-php-code-style-issues.yml/badge.svg?branch=main)](https://github.com/codebar-ag/laravel-vertec/actions/workflows/fix-php-code-style-issues.yml)
 
-This package reads users, projects and absences from Vertec in your Laravel application, through the Vertec XML interface (`/xml`).
+This package reads users, projects, absences and absence types from Vertec in your Laravel application, through the Vertec XML interface (`/xml`).
 
 > **Read only:** the package only reads. It does not create, change or delete anything in Vertec.
 
@@ -23,8 +23,11 @@ The scope is deliberately small: it covers what we need today, and no further en
   - [Response Handling](#response-handling)
   - [Users](#users)
   - [Absences](#absences)
+  - [Absence Types](#absence-types)
   - [Projects](#projects)
   - [Filtering](#filtering)
+  - [Pages](#pages)
+  - [Language](#language)
   - [Custom Fields](#custom-fields)
 - [Testing](#-testing)
 - [Changelog](#-changelog)
@@ -64,10 +67,11 @@ VERTEC_URL=https://your-vertec-instance
 VERTEC_API_TOKEN=your_api_token_here
 ```
 
-If your Vertec instance runs in another time zone than your application, add it as well, so that points in time are read and sent correctly:
+If your Vertec instance runs in another time zone than your application, add it as well, so that points in time are read and sent correctly. If it names its model in English, set the language to `en`; German (`de`) is the default:
 
 ```dotenv
 VERTEC_TIMEZONE=Europe/Zurich
+VERTEC_LANGUAGE=en
 ```
 
 A request waits 30 seconds for the connection and 30 seconds for the answer of Vertec. Raise the limits, in seconds, when a query needs longer:
@@ -108,7 +112,7 @@ if ($response->successful()) {
 
 A request has failed when the HTTP status is not successful or when Vertec answers with a fault, which it does with HTTP status 200. `dto()` is then `null` and `error()` holds the message of Vertec. A member that Vertec may leave empty is `null` in the DTO.
 
-The DTOs are typed after the Vertec class model: what every object has (the object id, and for an absence its user, first day and active flag) is never `null`. Should Vertec return an object without such a value, mapping it throws an `InvalidResponseException`.
+The DTOs are typed after the Vertec class model: what every object has (the object id, and for an absence its first day and active flag) is never `null`; the user of an absence is `null` when the absence belongs to a group. Should Vertec return an object without such a value, mapping it throws an `InvalidResponseException`.
 
 ### Users
 
@@ -142,6 +146,27 @@ $absences[0]->active;           // bool; inactive absences do not count in Verte
 $absences[0]->modifiedAt;       // last change, CarbonImmutable
 $absences[0]->customFields;     // the custom fields that were asked for, see "Custom Fields"
 $absences[0]->values;           // every returned member, as returned by Vertec
+```
+
+### Absence Types
+
+```php
+$response = Vertec::getAbsenceTypes();
+$types = $response->dto(); // AbsenceTypeDto[]
+
+$types[0]->id;           // Vertec object id, matches AbsenceDto::$typeId
+$types[0]->code;         // for example "VAC", matches AbsenceDto::$typeCode
+$types[0]->name;         // name in the language of the API user
+$types[0]->description;
+$types[0]->active;       // bool
+$types[0]->kind;         // the number Vertec keeps for the kind of the type
+$types[0]->kindName;     // the text of the kind in the language of the API user
+$types[0]->priority;     // int
+$types[0]->remarks;
+$types[0]->createdAt;    // CarbonImmutable
+$types[0]->modifiedAt;   // last change, CarbonImmutable
+$types[0]->customFields; // the custom fields that were asked for, see "Custom Fields"
+$types[0]->values;       // every returned member, as returned by Vertec
 ```
 
 ### Projects
@@ -198,7 +223,7 @@ $response = Vertec::getUsers(new GetUsersDto(
 ));
 ```
 
-`from` and `to` take any `DateTimeInterface` (Carbon included); only the day is used. An absence matches when it overlaps the period, so an absence from 28 November to 3 December is found with `from` 1 December.
+`from` and `to` take any `DateTimeInterface` (Carbon included); only the day is used. An absence matches when it overlaps the period, so an absence from 28 November to 3 December is found with `from` 1 December. `startsFrom` is stricter: it only selects absences whose first day is that day or later, so the same absence is not found with `startsFrom` 1 December.
 
 An absence belongs to a user, to a group of users or to no one. With `hasUser: true` you only get the ones with a `userId`. `typeIds` takes the object ids of absence types. A custom field of the type is no custom field of the absence, so read the types first when you need to pick them by one, for example one that marks the approved types:
 
@@ -215,11 +240,19 @@ $approved = array_map(fn (AbsenceTypeDto $type): string => $type->id, $types);
 $absences = Vertec::getAbsences(new GetAbsencesDto(active: true, hasUser: true, typeIds: $approved, limit: 100))->dto();
 ```
 
-An `AbsenceTypeDto` has `id`, `code`, `name`, `description`, `active`, `customFields` and `values`.
+An `AbsenceTypeDto` has `id`, `code`, `name`, `description`, `active`, `kind`, `kindName`, `priority`, `remarks`, `createdAt`, `modifiedAt`, `customFields` and `values`. `kind` is the number Vertec keeps for the kind of the type, `kindName` its text in the language of the API user; `createdAt` and `modifiedAt` are read in the time zone of the Vertec instance.
+
+Besides `active`, `code`, `whereCustomFields`, `limit` and `offset`, `GetAbsenceTypesDto` takes `codes` (any of these codes), `ids` (object ids, any of them), `kind` (the number, for example `0`; the text of a kind cannot be filtered by) and `modifiedSince` (as for projects):
+
+```php
+$types = Vertec::getAbsenceTypes(new GetAbsenceTypesDto(codes: ['VAC', 'ILL'], kind: 0, modifiedSince: now()->subDay()))->dto();
+```
 
 `typeContains` tells upper and lower case apart; `%` and `_` in it are wildcards of Vertec.
 
 Vertec keeps a point in time without a time zone, as the wall clock of the instance. `modifiedSince` is converted to the time zone of your Vertec instance before it is sent, and `modifiedAt` is read in that time zone. Set it with `VERTEC_TIMEZONE` (for example `Europe/Zurich`) when it differs from the time zone of your application, which is used otherwise.
+
+The filter values are checked before they are sent: an object id must consist of digits, and a text must not be empty or contain a single quote. Otherwise an `InvalidFilterException` is thrown, which is an `InvalidArgumentException`.
 
 ### Pages
 
@@ -240,17 +273,17 @@ do {
 } while (count($projects) === 100);
 ```
 
-`GetUsersDto` and `GetAbsencesDto` take `limit` and `offset` in the same way. A page after the last object is empty. An `offset` needs a `limit`, and a `limit` below 1 or an `offset` below 0 throws an `InvalidArgumentException`.
+`GetUsersDto`, `GetAbsencesDto` and `GetAbsenceTypesDto` take `limit` and `offset` in the same way. A page after the last object is empty. An `offset` needs a `limit`, and a `limit` below 1 or an `offset` below 0 throws an `InvalidFilterException`.
 
-### German Vertec instances
+### Language
 
-A Vertec instance that still names its model in German answers with the German member names (`bearbeiter`, `projektleiter`), also when it is asked with the English ones. The package reads both, so the DTOs and the keys of `values` are the same on every instance.
+A Vertec instance names its classes and members in English or in German. Set `VERTEC_LANGUAGE` to the language of your instance: `de` (the default) or `en`. Every request then asks Vertec with the class and member names of that language (`Projektbearbeiter`, `bearbeiter`, `projektleiter` in German).
 
-The filter values are checked before they are sent: an object id must consist of digits, and a text must not be empty or contain a single quote. Otherwise an `InvalidArgumentException` is thrown.
+The DTOs and the keys of `values` are the same English key words in every language (`entryDate`, `docPath`). An answer is read whatever language its names are in.
 
 ### Custom Fields
 
-Users, absences and projects can all carry custom fields (Zusatzfelder) in Vertec. Name the ones you need in the DTO you pass to the method; they are read for every returned object and come back in `customFields`, keyed by the name you asked for.
+Users, absences, absence types and projects can all carry custom fields (Zusatzfelder) in Vertec. Name the ones you need in the DTO you pass to the method; they are read for every returned object and come back in `customFields`, keyed by the name you asked for.
 
 ```php
 use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
@@ -263,7 +296,7 @@ $response = Vertec::getProjects(new GetProjectsDto(
 $response->dto()[0]->customFields['Proj_Category']; // ?string
 ```
 
-`GetUsersDto` and `GetAbsencesDto` take `customFields` the same way.
+`GetUsersDto`, `GetAbsencesDto` and `GetAbsenceTypesDto` take `customFields` the same way.
 
 Every value is the text Vertec returns for the field, whatever type the field has (`customFieldAsString`); a field without a value is `null`. Converting a number, a date or a flag is up to you. A name must not contain a single quote.
 
@@ -296,8 +329,11 @@ To run the live API tests against a real Vertec instance, copy `phpunit.xml.dist
 
 Environment variables of the same names take precedence over these entries.
 
+The live tests ask Vertec in the language of `VERTEC_LANGUAGE`, which is `en` in `phpunit.xml.dist`. Run them in both languages:
+
 ```bash
-vendor/bin/pest --group=live
+VERTEC_LANGUAGE=de composer test:live
+VERTEC_LANGUAGE=en composer test:live
 ```
 
 The fixtures in `tests/Fixtures/Saloon` are recorded from a real Vertec instance. To record them again, set the same two variables and run:
