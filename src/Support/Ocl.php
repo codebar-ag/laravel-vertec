@@ -12,6 +12,8 @@ use Illuminate\Support\Arr;
 /** @internal */
 final class Ocl
 {
+    private const int SECONDS_PER_DAY = 86400;
+
     /** @param  array<int, string|null>  $conditions */
     public static function select(string $class, array $conditions): string
     {
@@ -198,12 +200,24 @@ final class Ocl
 
     public static function dateTime(DateTimeInterface $dateTime): string
     {
-        $dateTime = DateTimeImmutable::createFromInterface($dateTime)->setTimezone(TimeZone::vertec());
+        $inVertecTimeZone = DateTimeImmutable::createFromInterface($dateTime)->setTimezone(TimeZone::vertec());
 
-        $days = intdiv(gmmktime(0, 0, 0, (int) $dateTime->format('n'), (int) $dateTime->format('j'), (int) $dateTime->format('Y')) - gmmktime(0, 0, 0, 12, 30, 1899), 86400);
-        $seconds = (int) $dateTime->format('G') * 3600 + (int) $dateTime->format('i') * 60 + (int) $dateTime->format('s');
+        return sprintf('%d.%06d', self::daysSinceVertecDayZero($inVertecTimeZone), self::millionthsOfDayRoundedDown($inVertecTimeZone));
+    }
 
-        return sprintf('%d.%06d', $days, intdiv($seconds * 1_000_000, 86400));
+    private static function daysSinceVertecDayZero(DateTimeImmutable $dateTime): int
+    {
+        $midnight = gmmktime(0, 0, 0, (int) $dateTime->format('n'), (int) $dateTime->format('j'), (int) $dateTime->format('Y'));
+        $vertecDayZero = gmmktime(0, 0, 0, 12, 30, 1899);
+
+        return intdiv($midnight - $vertecDayZero, self::SECONDS_PER_DAY);
+    }
+
+    private static function millionthsOfDayRoundedDown(DateTimeImmutable $dateTime): int
+    {
+        $secondsSinceMidnight = (int) $dateTime->format('G') * 3600 + (int) $dateTime->format('i') * 60 + (int) $dateTime->format('s');
+
+        return intdiv($secondsSinceMidnight * 1_000_000, self::SECONDS_PER_DAY);
     }
 
     public static function id(string $id): string
