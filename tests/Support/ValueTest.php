@@ -102,6 +102,8 @@ it('rejects a day that is missing or no day', function (Closure $read) {
     'a text' => [fn () => Value::nullableDate(['entryDate' => 'tomorrow'], 'entryDate')],
     'another format' => [fn () => Value::nullableDate(['entryDate' => '05.01.2026'], 'entryDate')],
     'with a time' => [fn () => Value::nullableDate(['entryDate' => '2026-01-05T10:00:00'], 'entryDate')],
+    'a day that does not exist' => [fn () => Value::nullableDate(['entryDate' => '2026-02-30'], 'entryDate')],
+    'a month that does not exist' => [fn () => Value::nullableDate(['entryDate' => '2026-13-01'], 'entryDate')],
 ])->throws(InvalidResponseException::class, 'entryDate');
 
 it('reads a point in time in the forms Vertec returns it in', function (array $data, ?string $expected) {
@@ -117,7 +119,7 @@ it('reads a point in time in the forms Vertec returns it in', function (array $d
 
 it('rejects a point in time that is none', function (string $value) {
     Value::nullableDateTime(['modifiedDateTime' => $value], 'modifiedDateTime');
-})->with(['yesterday', '10.12.2026 14:03', '2026-12-10T', 'now'])->throws(InvalidResponseException::class, 'modifiedDateTime');
+})->with(['yesterday', '10.12.2026 14:03', '2026-12-10T', 'now', '2026-02-30T10:00:00', '2026-12-10T25:00:00', '2026-12-10T10:61:00'])->throws(InvalidResponseException::class, 'modifiedDateTime');
 
 it('reads the object id a link member points to', function (array $data, ?string $expected) {
     expect(Value::nullableReference($data, 'projectmanager'))->toBe($expected);

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace CodebarAg\Vertec\Support;
 
 use Carbon\CarbonImmutable;
-use Carbon\Exceptions\InvalidFormatException;
 use CodebarAg\Vertec\Exceptions\InvalidResponseException;
 use Illuminate\Support\Arr;
 
@@ -134,13 +133,11 @@ final class Value
             return null;
         }
 
-        try {
-            $date = CarbonImmutable::createFromFormat('!Y-m-d', $value);
-        } catch (InvalidFormatException) {
-            $date = null;
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $parts) !== 1 || ! checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+            throw InvalidResponseException::invalid($key, $value);
         }
 
-        return $date ?? throw InvalidResponseException::invalid($key, $value);
+        return CarbonImmutable::createFromFormat('!Y-m-d', $value) ?? throw InvalidResponseException::invalid($key, $value);
     }
 
     /**
@@ -160,15 +157,13 @@ final class Value
             return null;
         }
 
-        if (preg_match('/^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:?\d{2})?$/', $value) !== 1) {
+        $pattern = '/^(\d{4})-(\d{2})-(\d{2})([T ]([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?)?(Z|[+-]([01]\d|2[0-3]):?[0-5]\d)?$/';
+
+        if (preg_match($pattern, $value, $parts) !== 1 || ! checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
             throw InvalidResponseException::invalid($key, $value);
         }
 
-        try {
-            return CarbonImmutable::parse($value, TimeZone::vertec());
-        } catch (InvalidFormatException) {
-            throw InvalidResponseException::invalid($key, $value);
-        }
+        return CarbonImmutable::parse($value, TimeZone::vertec());
     }
 
     /**
