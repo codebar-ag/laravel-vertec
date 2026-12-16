@@ -17,6 +17,7 @@ it('names what is wrong with a filter', function (InvalidFilterException $except
     'empty text' => [fn () => InvalidFilterException::emptyText(), 'A filter text must not be empty, pass null to leave the filter out.'],
     'empty custom field text' => [fn () => InvalidFilterException::emptyCustomFieldText(), 'A filter text must not be empty, pass null for a custom field without a value.'],
     'custom field without name' => [fn () => InvalidFilterException::customFieldWithoutName(), 'A custom field is filtered by its name, as the key of its value.'],
+    'custom field value' => [fn () => InvalidFilterException::customFieldValue('A', 5), 'The custom field "A" is filtered by a text, true, false or null, int given.'],
     'object id' => [fn () => InvalidFilterException::objectId('1x'), 'A Vertec object id consists of digits only, "1x" given.'],
     'unsafe text' => [fn () => InvalidFilterException::unsafeText(), 'A filter text must not contain a single quote or a control character.'],
 ]);
@@ -29,6 +30,8 @@ it('throws an InvalidFilterException for a filter value that cannot be sent', fu
     'single quote' => [fn () => Ocl::whereString('code', "A'B")],
     'offset without limit' => [fn () => Ocl::page('project', null, 10)],
     'custom field without name' => [fn () => Ocl::whereCustomFields(['value'])],
+    'custom field with a number' => [fn () => Ocl::whereCustomFields(['A' => 5])],
+    'custom field with a list' => [fn () => Ocl::whereCustomFields(['A' => ['x']])],
 ])->throws(InvalidFilterException::class);
 
 it('names the language that is not known', function () {

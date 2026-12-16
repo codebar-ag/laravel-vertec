@@ -209,7 +209,7 @@ final class Ocl
      * a text is the value the field is exactly, true and false are the "Y" and "N" of a yes/no field,
      * and null is a field without a value.
      *
-     * @param  array<array-key, string|bool|null>  $values  The value of each field, by the name of the field. A value without a name is rejected.
+     * @param  array<array-key, mixed>  $values  The value of each field, by the name of the field: a text, true, false or null. A value without a name or of another type is rejected.
      */
     public static function whereCustomFields(array $values): ?string
     {
@@ -218,6 +218,10 @@ final class Ocl
         foreach ($values as $name => $value) {
             if (! is_string($name) || $name === '') {
                 throw InvalidFilterException::customFieldWithoutName();
+            }
+
+            if (! is_string($value) && ! is_bool($value) && $value !== null) {
+                throw InvalidFilterException::customFieldValue($name, $value);
             }
 
             if ($value === '') {

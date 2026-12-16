@@ -41,6 +41,11 @@ final class InvalidFilterException extends InvalidArgumentException
         return new self('A custom field is filtered by its name, as the key of its value.');
     }
 
+    public static function customFieldValue(string $name, mixed $value): self
+    {
+        return new self('The custom field "'.$name.'" is filtered by a text, true, false or null, '.get_debug_type($value).' given.');
+    }
+
     public static function objectId(string $id): self
     {
         return new self('A Vertec object id consists of digits only, "'.$id.'" given.');
