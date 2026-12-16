@@ -49,7 +49,7 @@ jobs:
       - name: List Installed Dependencies
         run: composer show -D
 
-      - name: Execute tests
+      - name: Prepare phpunit.xml
         run: cp phpunit.xml.dist phpunit.xml
 
       - name: Execute tests
