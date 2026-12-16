@@ -9,9 +9,7 @@ use CodebarAg\Vertec\Support\Value;
 use Saloon\Http\Response;
 use SimpleXMLElement;
 
-/**
- * @template TDto of object
- */
+/** @template TDto of object */
 abstract readonly class VertecResponse
 {
     private ?SimpleXMLElement $message;
@@ -91,10 +89,6 @@ abstract readonly class VertecResponse
     }
 
     /**
-     * Puts every member under its key word, whatever language Vertec returned its name in.
-     *
-     * Upper and lower case of a name are not told apart, as in Vertec.
-     *
      * @param  array<string, mixed>  $values
      * @return array<string, mixed>
      */
@@ -112,8 +106,6 @@ abstract readonly class VertecResponse
     }
 
     /**
-     * Collects the custom fields the request asked for under their names.
-     *
      * @param  array<string, mixed>  $values
      * @return array<string, mixed>
      */

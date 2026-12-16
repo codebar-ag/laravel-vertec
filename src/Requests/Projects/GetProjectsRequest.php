@@ -10,9 +10,7 @@ use CodebarAg\Vertec\Support\Ocl;
 use CodebarAg\Vertec\Translations\Projects\GetProjectsTranslation;
 use CodebarAg\Vertec\Translations\Translation;
 
-/**
- * @extends QueryRequest<GetProjectsDto>
- */
+/** @extends QueryRequest<GetProjectsDto> */
 class GetProjectsRequest extends QueryRequest
 {
     public function __construct(GetProjectsDto $filter = new GetProjectsDto)
@@ -37,22 +35,13 @@ class GetProjectsRequest extends QueryRequest
         ]);
     }
 
-    /**
-     * Code, regarding, description, project number, document path, project manager, project type, active, last change.
-     *
-     * @return array<int, string>
-     */
+    /** @return array<int, string> */
     protected function members(): array
     {
         return ['code', 'regarding', 'description', 'projectnumber', 'docPath', 'projectmanager', 'type', 'active', 'modifiedDateTime'];
     }
 
-    /**
-     * The project manager and the project type members only return an object id, so the abbreviation of the
-     * manager and the designation of the type are asked for on top.
-     *
-     * @return array<string, string>
-     */
+    /** @return array<string, string> */
     protected function expressions(): array
     {
         return [

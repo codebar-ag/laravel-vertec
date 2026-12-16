@@ -11,9 +11,7 @@ use CodebarAg\Vertec\Translations\Absences\GetAbsencesTranslation;
 use CodebarAg\Vertec\Translations\Translation;
 use DateTimeInterface;
 
-/**
- * @extends QueryRequest<GetAbsencesDto>
- */
+/** @extends QueryRequest<GetAbsencesDto> */
 class GetAbsencesRequest extends QueryRequest
 {
     public function __construct(GetAbsencesDto $filter = new GetAbsencesDto)
@@ -42,11 +40,6 @@ class GetAbsencesRequest extends QueryRequest
         ]);
     }
 
-    /**
-     * The absence is not over before this day.
-     *
-     * An absence of a single day has no end date (endDate) in Vertec: its first day (entryDate) is its last day.
-     */
     private function whereEndsOnOrAfter(?DateTimeInterface $day): ?string
     {
         if ($day === null) {
@@ -59,25 +52,13 @@ class GetAbsencesRequest extends QueryRequest
         return Ocl::anyOf($lastsSeveralDays, $isSingleDay);
     }
 
-    /**
-     * User, type, first day, last day, minutes absent, active, last change.
-     *
-     * @return array<int, string>
-     */
+    /** @return array<int, string> */
     protected function members(): array
     {
         return ['user', 'typelink', 'entryDate', 'endDate', 'minutesAbsent', 'active', 'modifiedDateTime'];
     }
 
-    /**
-     * The type member only returns the id of the absence type, so its code and name are asked for on top,
-     * and so is the abbreviation of the user.
-     *
-     * An absence belongs to a user or to a group of users, and only a user has an abbreviation.
-     * The user member returns an id in both cases, so Vertec is asked which of the two it is.
-     *
-     * @return array<string, string>
-     */
+    /** @return array<string, string> */
     protected function expressions(): array
     {
         $user = $this->key('user');

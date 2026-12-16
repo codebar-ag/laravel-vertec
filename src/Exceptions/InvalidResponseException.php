@@ -6,9 +6,6 @@ namespace CodebarAg\Vertec\Exceptions;
 
 use RuntimeException;
 
-/**
- * Vertec returned an object without a value that every object of its class has.
- */
 final class InvalidResponseException extends RuntimeException
 {
     public function __construct(public readonly string $member, string $message)

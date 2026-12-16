@@ -10,7 +10,7 @@ use CodebarAg\Vertec\Support\Value;
 class UserDto
 {
     /**
-     * @param  array<string, string|null>  $customFields  The custom fields that were asked for, by name; null when a field is empty.
+     * @param  array<string, string|null>  $customFields
      * @param  array<string, mixed>  $values
      */
     public function __construct(

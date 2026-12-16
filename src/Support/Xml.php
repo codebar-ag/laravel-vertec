@@ -14,11 +14,7 @@ final class Xml
         return '<Envelope><Body>'.$body.'</Body></Envelope>';
     }
 
-    /**
-     * An element that holds a text, which is escaped.
-     *
-     * @throws InvalidFilterException
-     */
+    /** @throws InvalidFilterException */
     public static function element(string $name, string $text): string
     {
         return '<'.$name.'>'.self::escape($text).'</'.$name.'>';

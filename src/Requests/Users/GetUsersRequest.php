@@ -10,9 +10,7 @@ use CodebarAg\Vertec\Support\Ocl;
 use CodebarAg\Vertec\Translations\Translation;
 use CodebarAg\Vertec\Translations\Users\GetUsersTranslation;
 
-/**
- * @extends QueryRequest<GetUsersDto>
- */
+/** @extends QueryRequest<GetUsersDto> */
 class GetUsersRequest extends QueryRequest
 {
     public function __construct(GetUsersDto $filter = new GetUsersDto)

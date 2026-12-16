@@ -6,9 +6,6 @@ namespace CodebarAg\Vertec\Exceptions;
 
 use InvalidArgumentException;
 
-/**
- * A filter holds a value that cannot be sent to Vertec. It is thrown before the request is sent.
- */
 final class InvalidFilterException extends InvalidArgumentException
 {
     public static function negativeOffset(int $offset): self

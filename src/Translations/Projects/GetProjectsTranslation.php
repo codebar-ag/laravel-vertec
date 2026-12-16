@@ -8,11 +8,7 @@ use CodebarAg\Vertec\Enums\Language;
 use CodebarAg\Vertec\Exceptions\UnknownKeyWordException;
 use CodebarAg\Vertec\Translations\Translation;
 
-/**
- * The names GetProjectsRequest asks Vertec with: the members of a project, the abbreviation of its manager and the designation of its type.
- *
- * @internal
- */
+/** @internal */
 final class GetProjectsTranslation extends Translation
 {
     public static function key(string $key, Language $language): string

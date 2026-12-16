@@ -8,11 +8,7 @@ use CodebarAg\Vertec\Enums\Language;
 use CodebarAg\Vertec\Exceptions\UnknownKeyWordException;
 use CodebarAg\Vertec\Translations\Translation;
 
-/**
- * The names GetAbsencesRequest asks Vertec with: the members of an absence, the abbreviation of its user and the code of its type.
- *
- * @internal
- */
+/** @internal */
 final class GetAbsencesTranslation extends Translation
 {
     public static function key(string $key, Language $language): string

@@ -8,21 +8,12 @@ use Carbon\CarbonImmutable;
 use CodebarAg\Vertec\Exceptions\InvalidResponseException;
 use Illuminate\Support\Arr;
 
-/**
- * Reads the members of a returned object as the type they have in the Vertec class model.
- *
- * A member that Vertec may leave empty is read as null, a member that every object has is required.
- *
- * @internal
- */
+/** @internal */
 final class Value
 {
-    /** The key the custom fields of an object are kept under, by their name. */
     public const string CUSTOM_FIELDS = 'customFields';
 
     /**
-     * The custom fields that were asked for, by name. A custom field without a value is null.
-     *
      * @param  array<string, mixed>  $data
      * @return array<string, string|null>
      */
@@ -36,8 +27,6 @@ final class Value
     }
 
     /**
-     * Every returned member as Vertec returned it, without the object id and the custom fields, which have a property of their own.
-     *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
@@ -56,7 +45,7 @@ final class Value
         return self::nullableString($data, $key) ?? throw InvalidResponseException::missing($key);
     }
 
-    /** @param array<string, mixed> $data */
+    /** @param  array<string, mixed>  $data */
     public static function nullableString(array $data, string $key): ?string
     {
         $value = Arr::get($data, $key);
@@ -152,10 +141,6 @@ final class Value
     }
 
     /**
-     * A point in time, which Vertec returns in ISO 8601 ("2026-11-05T14:03:22").
-     *
-     * Vertec returns it without a time zone, so it is read in the time zone of the Vertec instance.
-     *
      * @param  array<string, mixed>  $data
      *
      * @throws InvalidResponseException
@@ -177,11 +162,7 @@ final class Value
         return CarbonImmutable::parse($value, TimeZone::vertec());
     }
 
-    /**
-     * The object id a link member points to. Vertec returns the name of a link member in lower case.
-     *
-     * @param  array<string, mixed>  $data
-     */
+    /** @param  array<string, mixed>  $data */
     public static function nullableReference(array $data, string $key): ?string
     {
         $data = array_change_key_case($data);

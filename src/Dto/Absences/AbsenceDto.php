@@ -11,14 +11,7 @@ use CodebarAg\Vertec\Support\Value;
 class AbsenceDto
 {
     /**
-     * @param  string|null  $userId  Object id of the user the absence belongs to; null when the absence belongs to a group.
-     * @param  string|null  $userAbbreviation  Abbreviation of that user; null when the absence belongs to a group.
-     * @param  string|null  $typeId  Object id of the absence type; null when the absence has none.
-     * @param  CarbonImmutable  $from  First day of the absence.
-     * @param  CarbonImmutable|null  $to  Last day of the absence; null when it is a single day.
-     * @param  int|null  $minutes  Minutes of an hourly absence; null when it covers whole days.
-     * @param  CarbonImmutable|null  $modifiedAt  When the absence was last changed.
-     * @param  array<string, string|null>  $customFields  The custom fields that were asked for, by name; null when a field is empty.
+     * @param  array<string, string|null>  $customFields
      * @param  array<string, mixed>  $values
      */
     public function __construct(

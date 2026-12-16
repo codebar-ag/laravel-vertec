@@ -24,7 +24,6 @@ class VertecConnector extends Connector
 {
     use HasTimeout;
 
-    /** The seconds a request waits for the connection and for the answer when nothing else is configured. */
     private const float DEFAULT_TIMEOUT = 30.0;
 
     public function resolveBaseUrl(): string
@@ -34,19 +33,16 @@ class VertecConnector extends Connector
         return is_string($url) ? rtrim($url, '/') : '';
     }
 
-    /** The seconds to wait for the connection to Vertec (vertec.connect_timeout), 30 when none is configured. */
     public function getConnectTimeout(): float
     {
         return $this->seconds(config('vertec.connect_timeout')) ?? self::DEFAULT_TIMEOUT;
     }
 
-    /** The seconds to wait for the answer of Vertec (vertec.request_timeout), 30 when none is configured. */
     public function getRequestTimeout(): float
     {
         return $this->seconds(config('vertec.request_timeout')) ?? self::DEFAULT_TIMEOUT;
     }
 
-    /** A configured number of seconds. Null when it is not set or not a number above zero: zero would wait without end. */
     private function seconds(mixed $value): ?float
     {
         return is_numeric($value) && (float) $value > 0 ? (float) $value : null;

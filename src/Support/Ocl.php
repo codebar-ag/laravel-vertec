@@ -9,20 +9,10 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Support\Arr;
 
-/**
- * Builds the OCL expressions of a query, so that a filter value can never change the expression it is put into.
- *
- * @internal
- */
+/** @internal */
 final class Ocl
 {
-    /**
-     * All objects of a class, restricted to those that meet every condition.
-     *
-     * A condition that is null belongs to a filter that is not set and is left out.
-     *
-     * @param  array<int, string|null>  $conditions
-     */
+    /** @param  array<int, string|null>  $conditions */
     public static function select(string $class, array $conditions): string
     {
         $condition = self::allOf(...$conditions);
@@ -30,12 +20,6 @@ final class Ocl
         return $condition === null ? $class : $class.'->select('.$condition.')';
     }
 
-    /**
-     * A page of the objects: at most as many as the limit, after as many as the offset are skipped.
-     *
-     * The objects are put in the order of their object id first, so that a page holds the same objects every time
-     * and no object is in two pages. A page that starts after the last object is empty.
-     */
     public static function page(string $ocl, ?int $limit, int $offset = 0): string
     {
         if ($offset < 0) {
@@ -57,19 +41,16 @@ final class Ocl
         return sprintf('%s->orderby(objid)->subSequence(%d, %d)', $ocl, $offset + 1, $offset + $limit);
     }
 
-    /** Every one of the conditions is met. Null when there is no condition. */
     public static function allOf(?string ...$conditions): ?string
     {
         return self::join(' and ', $conditions);
     }
 
-    /** At least one of the conditions is met. Null when there is no condition. */
     public static function anyOf(?string ...$conditions): ?string
     {
         return self::join(' or ', $conditions);
     }
 
-    /** The member is the object with this id. Null when no id is given. */
     public static function whereId(string $member, ?string $id): ?string
     {
         if ($id === null) {
@@ -79,21 +60,12 @@ final class Ocl
         return sprintf('%s = %s', $member, self::id($id));
     }
 
-    /**
-     * The member is the object with one of these ids. Null when no id is given.
-     *
-     * @param  array<int, string>  $ids
-     */
+    /** @param  array<int, string>  $ids */
     public static function whereIdIn(string $member, array $ids): ?string
     {
         return self::anyOf(...array_map(fn (string $id): ?string => self::whereId($member, $id), array_values(array_unique($ids))));
     }
 
-    /**
-     * The member is exactly this text. Null when no text is given.
-     *
-     * An empty text is rejected: a member without a value is not equal to '' in Vertec, so it would find nothing.
-     */
     public static function whereString(string $member, ?string $value): ?string
     {
         if ($value === null) {
@@ -107,17 +79,12 @@ final class Ocl
         return sprintf('%s = %s', $member, self::string($value));
     }
 
-    /**
-     * The member is exactly one of these texts. Null when no text is given.
-     *
-     * @param  array<int, string>  $values
-     */
+    /** @param  array<int, string>  $values */
     public static function whereStringIn(string $member, array $values): ?string
     {
         return self::anyOf(...array_map(fn (string $value): ?string => self::whereString($member, $value), array_values(array_unique($values))));
     }
 
-    /** The member is this whole number. Null when no number is given. */
     public static function whereInt(string $member, ?int $value): ?string
     {
         if ($value === null) {
@@ -127,12 +94,6 @@ final class Ocl
         return sprintf('%s = %d', $member, $value);
     }
 
-    /**
-     * The text member contains this text, upper and lower case are told apart. Null when no text is given.
-     *
-     * "%" (any text) and "_" (any single character) in the text are wildcards of Vertec.
-     * An empty text is rejected: it would find every object whose member has a value.
-     */
     public static function whereContains(string $member, ?string $value): ?string
     {
         if ($value === null) {
@@ -146,7 +107,6 @@ final class Ocl
         return sprintf('%s->sqlLike(%s)', $member, self::string('%'.$value.'%'));
     }
 
-    /** The member is on or before this day. Null when no day is given. */
     public static function whereOnOrBefore(string $member, ?DateTimeInterface $date): ?string
     {
         if ($date === null) {
@@ -156,7 +116,6 @@ final class Ocl
         return sprintf('%s <= %s', $member, self::date($date));
     }
 
-    /** The member is on or after this day. Null when no day is given. */
     public static function whereOnOrAfter(string $member, ?DateTimeInterface $date): ?string
     {
         if ($date === null) {
@@ -166,7 +125,6 @@ final class Ocl
         return sprintf('%s >= %s', $member, self::date($date));
     }
 
-    /** The member is at or after this point in time. Null when none is given. */
     public static function whereAtOrAfter(string $member, ?DateTimeInterface $dateTime): ?string
     {
         if ($dateTime === null) {
@@ -176,13 +134,11 @@ final class Ocl
         return sprintf('%s->dateToFloat >= %s', $member, self::dateTime($dateTime));
     }
 
-    /** The member has no value. */
     public static function whereEmpty(string $member): string
     {
         return $member.".asString = ''";
     }
 
-    /** The boolean member is set (true) or not set (false). Null when neither is asked for. */
     public static function whereFlag(string $member, ?bool $state): ?string
     {
         return match ($state) {
@@ -192,25 +148,12 @@ final class Ocl
         };
     }
 
-    /**
-     * The object the member refers to is of this class (true) or is not (false). Null when neither is asked for.
-     *
-     * A member that refers to no object is not of the class.
-     */
     public static function whereKindOf(string $member, string $class, ?bool $state): ?string
     {
         return self::whereFlag(sprintf('%s.oclIsKindOf(%s)', $member, $class), $state);
     }
 
-    /**
-     * Every one of the custom fields (Zusatzfelder) has the value given for it. Null when no field is given.
-     *
-     * A custom field is compared as the text Vertec returns for it, whatever type the field has:
-     * a text is the value the field is exactly, true and false are the "Y" and "N" of a yes/no field,
-     * and null is a field without a value.
-     *
-     * @param  array<array-key, mixed>  $values  The value of each field, by the name of the field: a text, true, false or null. A value without a name or of another type is rejected.
-     */
+    /** @param  array<array-key, mixed>  $values */
     public static function whereCustomFields(array $values): ?string
     {
         $conditions = [];
@@ -241,7 +184,6 @@ final class Ocl
         return self::allOf(...$conditions);
     }
 
-    /** The value of a custom field (Zusatzfeld) as a text, whatever type the field has. */
     public static function customField(string $name): string
     {
         return 'customFieldAsString('.self::string($name).')';
@@ -252,15 +194,6 @@ final class Ocl
         return 'encodeDate('.$date->format('Y,n,j').')';
     }
 
-    /**
-     * A point in time as the number Vertec counts it in: the days since 30 December 1899, the time of day as the fraction.
-     *
-     * OCL has no way to write a date with a time, so both sides are compared as this number.
-     * Vertec counts in its own wall clock, so the point in time is converted to the time zone of the Vertec instance first.
-     *
-     * The fraction is rounded down: rounded up, the number would lie after the second it stands for,
-     * and an object that was changed in exactly that second would not be found.
-     */
     public static function dateTime(DateTimeInterface $dateTime): string
     {
         $dateTime = DateTimeImmutable::createFromInterface($dateTime)->setTimezone(TimeZone::vertec());
@@ -289,11 +222,7 @@ final class Ocl
         return "'".$value."'";
     }
 
-    /**
-     * Each condition in its own brackets, so that none of them can change how the others are read.
-     *
-     * @param  array<array-key, string|null>  $conditions
-     */
+    /** @param  array<array-key, string|null>  $conditions */
     private static function join(string $operator, array $conditions): ?string
     {
         $conditions = Arr::whereNotNull($conditions);

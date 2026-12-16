@@ -10,9 +10,7 @@ use CodebarAg\Vertec\Support\Ocl;
 use CodebarAg\Vertec\Translations\AbsenceTypes\GetAbsenceTypesTranslation;
 use CodebarAg\Vertec\Translations\Translation;
 
-/**
- * @extends QueryRequest<GetAbsenceTypesDto>
- */
+/** @extends QueryRequest<GetAbsenceTypesDto> */
 class GetAbsenceTypesRequest extends QueryRequest
 {
     public function __construct(GetAbsenceTypesDto $filter = new GetAbsenceTypesDto)
@@ -39,22 +37,13 @@ class GetAbsenceTypesRequest extends QueryRequest
         ]);
     }
 
-    /**
-     * Code, description, kind, priority, remarks, active, creation, last change.
-     *
-     * @return array<int, string>
-     */
+    /** @return array<int, string> */
     protected function members(): array
     {
         return ['code', 'description', 'kind', 'priority', 'remarks', 'active', 'creationDateTime', 'modifiedDateTime'];
     }
 
-    /**
-     * The name of an absence type is no member: it is the text Vertec shows for the type, as for the type of an absence.
-     * The kind is returned as a number, so its text is asked for on top.
-     *
-     * @return array<string, string>
-     */
+    /** @return array<string, string> */
     protected function expressions(): array
     {
         return [

@@ -11,15 +11,7 @@ use CodebarAg\Vertec\Support\Value;
 class AbsenceTypeDto
 {
     /**
-     * @param  string|null  $code  Code of the absence type, for example "VAC". It does not depend on a language.
-     * @param  string|null  $name  Name of the absence type in the language of the API user, as AbsenceDto::$typeName.
-     * @param  int  $kind  The number Vertec keeps for the kind of the absence type.
-     * @param  string|null  $kindName  The text of the kind in the language of the API user.
-     * @param  int  $priority  Priority of the absence type.
-     * @param  string|null  $remarks  Remarks on the absence type (German: "Bemerkung").
-     * @param  CarbonImmutable|null  $createdAt  When the absence type was created.
-     * @param  CarbonImmutable|null  $modifiedAt  When the absence type was last changed.
-     * @param  array<string, string|null>  $customFields  The custom fields that were asked for, by name; null when a field is empty.
+     * @param  array<string, string|null>  $customFields
      * @param  array<string, mixed>  $values
      */
     public function __construct(
