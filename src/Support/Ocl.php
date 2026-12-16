@@ -156,32 +156,34 @@ final class Ocl
     /** @param  array<array-key, mixed>  $values */
     public static function whereCustomFields(array $values): ?string
     {
-        $conditions = [];
+        return self::allOf(...array_map(self::whereCustomField(...), array_keys($values), $values));
+    }
 
-        foreach ($values as $name => $value) {
-            if (! is_string($name) || $name === '') {
-                throw InvalidFilterException::customFieldWithoutName();
-            }
-
-            if (! is_string($value) && ! is_bool($value) && $value !== null) {
-                throw InvalidFilterException::customFieldValue($name, $value);
-            }
-
-            if ($value === '') {
-                throw InvalidFilterException::emptyCustomFieldText();
-            }
-
-            $text = match ($value) {
-                true => 'Y',
-                false => 'N',
-                null => '',
-                default => $value,
-            };
-
-            $conditions[] = sprintf('%s = %s', self::customField($name), self::string($text));
+    private static function whereCustomField(int|string $name, mixed $value): string
+    {
+        if (! is_string($name) || $name === '') {
+            throw InvalidFilterException::customFieldWithoutName();
         }
 
-        return self::allOf(...$conditions);
+        if (! is_string($value) && ! is_bool($value) && $value !== null) {
+            throw InvalidFilterException::customFieldValue($name, $value);
+        }
+
+        if ($value === '') {
+            throw InvalidFilterException::emptyCustomFieldText();
+        }
+
+        return sprintf('%s = %s', self::customField($name), self::string(self::customFieldText($value)));
+    }
+
+    private static function customFieldText(string|bool|null $value): string
+    {
+        return match ($value) {
+            true => 'Y',
+            false => 'N',
+            null => '',
+            default => $value,
+        };
     }
 
     public static function customField(string $name): string
