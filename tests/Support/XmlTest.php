@@ -1,0 +1,30 @@
+<?php
+
+use CodebarAg\Vertec\Support\Xml;
+
+it('wraps a body in an envelope', function () {
+    expect(Xml::envelope('<Query/>'))->toBe('<Envelope><Body><Query/></Body></Envelope>');
+});
+
+it('puts a text in an element', function () {
+    expect(Xml::element('member', 'code'))->toBe('<member>code</member>');
+});
+
+it('escapes what would change the XML', function (string $text, string $escaped) {
+    expect(Xml::element('ocl', $text))->toBe('<ocl>'.$escaped.'</ocl>');
+})->with([
+    'tag' => ['</ocl><ocl>project', '&lt;/ocl&gt;&lt;ocl&gt;project'],
+    'ampersand' => ['a & b', 'a &amp; b'],
+    'single quote' => ["code = 'A'", 'code = &apos;A&apos;'],
+    'double quote' => ['"A"', '&quot;A&quot;'],
+    'arrow' => ['project->select(active)', 'project-&gt;select(active)'],
+    'umlaut' => ['Zürich', 'Zürich'],
+    'empty' => ['', ''],
+]);
+
+it('builds XML that can be read again', function () {
+    $xml = simplexml_load_string(Xml::envelope(Xml::element('ocl', "a < b & c > 'd'")));
+
+    expect($xml)->not->toBeFalse()
+        ->and((string) $xml->Body->ocl)->toBe("a < b & c > 'd'");
+});
