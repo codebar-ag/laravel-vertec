@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use CodebarAg\Vertec\Dto\AbsenceTypes\AbsenceTypeDto;
 use CodebarAg\Vertec\Exceptions\InvalidResponseException;
 
@@ -22,8 +24,10 @@ function absenceTypeData(): array
 }
 
 it('maps all fields from response', function () {
+    // Act
     $dto = AbsenceTypeDto::fromResponse(absenceTypeData());
 
+    // Assert
     expect($dto->id)->toBe('101')
         ->and($dto->code)->toBe('TYPE1')
         ->and($dto->name)->toBe('Type 1')
@@ -41,6 +45,7 @@ it('maps all fields from response', function () {
 });
 
 it('maps the active flag', function (string $active, bool $expected) {
+    // Act & Assert
     expect(AbsenceTypeDto::fromResponse([...absenceTypeData(), 'active' => $active])->active)->toBe($expected);
 })->with([
     ['1', true],
@@ -50,10 +55,12 @@ it('maps the active flag', function (string $active, bool $expected) {
 ]);
 
 it('requires what every absence type has', function (string $member) {
+    // Act & Assert
     AbsenceTypeDto::fromResponse(array_diff_key(absenceTypeData(), [$member => true]));
 })->with(['objid', 'active', 'kind', 'priority'])->throws(InvalidResponseException::class);
 
 it('rejects a value that does not fit the member', function (string $member, string $value) {
+    // Act & Assert
     AbsenceTypeDto::fromResponse([...absenceTypeData(), $member => $value]);
 })->with([
     'active' => ['active', 'maybe'],
@@ -64,8 +71,10 @@ it('rejects a value that does not fit the member', function (string $member, str
 ])->throws(InvalidResponseException::class);
 
 it('sets the members Vertec may leave empty to null', function (array $data) {
+    // Act
     $dto = AbsenceTypeDto::fromResponse($data);
 
+    // Assert
     expect($dto->code)->toBeNull()
         ->and($dto->name)->toBeNull()
         ->and($dto->description)->toBeNull()
@@ -79,8 +88,10 @@ it('sets the members Vertec may leave empty to null', function (array $data) {
 ]);
 
 it('maps the custom fields', function () {
+    // Act
     $dto = AbsenceTypeDto::fromResponse([...absenceTypeData(), 'customFields' => ['Type_Approved' => 'Y', 'Type_Empty' => '']]);
 
+    // Assert
     expect($dto->customFields)->toBe(['Type_Approved' => 'Y', 'Type_Empty' => null])
         ->and($dto->values)->not->toHaveKey('customFields');
 });

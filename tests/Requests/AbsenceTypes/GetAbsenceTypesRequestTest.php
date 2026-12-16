@@ -1,18 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 use CodebarAg\Vertec\Dto\AbsenceTypes\GetAbsenceTypesDto;
 use CodebarAg\Vertec\Requests\AbsenceTypes\GetAbsenceTypesRequest;
 use Saloon\Enums\Method;
 
 it('resolves the correct endpoint', function () {
+    // Act & Assert
     expect((new GetAbsenceTypesRequest)->resolveEndpoint())->toBe('/xml');
 });
 
 it('uses the POST method', function () {
+    // Act & Assert
     expect((new GetAbsenceTypesRequest)->getMethod())->toBe(Method::POST);
 });
 
 it('queries all objects with their members', function () {
+    // Act & Assert
     expect((string) (new GetAbsenceTypesRequest)->body())->toBe(
         '<Envelope><Body><Query>'
         .'<Selection><ocl>absencetype</ocl></Selection>'
@@ -25,6 +30,7 @@ it('queries all objects with their members', function () {
 });
 
 it('filters the absence types', function (GetAbsenceTypesDto $filter, string $ocl) {
+    // Act & Assert
     expect((string) (new GetAbsenceTypesRequest($filter))->body())
         ->toContain('<Selection><ocl>'.htmlspecialchars($ocl, ENT_XML1 | ENT_QUOTES).'</ocl></Selection>');
 })->with([
@@ -41,13 +47,16 @@ it('filters the absence types', function (GetAbsenceTypesDto $filter, string $oc
 ]);
 
 it('asks for custom fields', function () {
+    // Act & Assert
     expect((string) (new GetAbsenceTypesRequest(new GetAbsenceTypesDto(customFields: ['Type_Approved'])))->body())
         ->toContain('<expression><alias>customField0</alias><ocl>customFieldAsString(&apos;Type_Approved&apos;)</ocl></expression></Resultdef>');
 });
 
 it('asks in German when the language is German', function () {
+    // Arrange
     config()->set('vertec.language', 'de');
 
+    // Act & Assert
     expect((string) (new GetAbsenceTypesRequest(new GetAbsenceTypesDto(active: false, code: 'VAC', kind: 1)))->body())->toBe(
         '<Envelope><Body><Query>'
         .'<Selection><ocl>abwesenheitstyp-&gt;select((not aktiv) and (code = &apos;VAC&apos;) and (art = 1))</ocl></Selection>'

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use CodebarAg\Vertec\Dto\Absences\GetAbsencesDto;
 use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
 use CodebarAg\Vertec\Dto\Users\GetUsersDto;
@@ -35,8 +37,10 @@ beforeEach(function () {
 });
 
 it('reads users from an instance that answers with German names', function () {
+    // Act
     $response = UserResponse::collectionFromResponse(germanAnswer(new GetUsersRequest(new GetUsersDto(limit: 3)), 'get-users'));
 
+    // Assert
     expect($response->error())->toBeNull()
         ->and($response->dto())->toHaveCount(3)
         ->and($response->dto()[0]->id)->toBe('101')
@@ -46,10 +50,12 @@ it('reads users from an instance that answers with German names', function () {
 });
 
 it('reads projects from an instance that answers with German names', function () {
+    // Act
     $response = ProjectResponse::collectionFromResponse(germanAnswer(new GetProjectsRequest(new GetProjectsDto(limit: 3)), 'get-projects'));
 
     $project = $response->dto()[0] ?? null;
 
+    // Assert
     expect($response->error())->toBeNull()
         ->and($response->dto())->toHaveCount(3)
         ->and($project?->id)->toBe('101')
@@ -68,10 +74,12 @@ it('reads projects from an instance that answers with German names', function ()
 });
 
 it('reads absences from an instance that answers with German names', function () {
+    // Act
     $response = AbsenceResponse::collectionFromResponse(germanAnswer(new GetAbsencesRequest(new GetAbsencesDto(limit: 3)), 'get-absences'));
 
     $absence = $response->dto()[0] ?? null;
 
+    // Assert
     // The recorded absences belong to a group of users, so they have no user id.
     expect($response->error())->toBeNull()
         ->and($response->dto())->toHaveCount(3)
@@ -89,20 +97,26 @@ it('reads absences from an instance that answers with German names', function ()
 });
 
 it('reads the German names when it asked in English', function () {
+    // Arrange
     config()->set('vertec.language', 'en');
 
+    // Act
     $response = UserResponse::collectionFromResponse(germanAnswer(new GetUsersRequest(new GetUsersDto(limit: 3)), 'get-users'));
 
+    // Assert
     expect($response->dto()[0]->abbreviation)->toBe('E1');
 });
 
 it('tells the German names apart from the English ones whatever their case', function () {
+    // Arrange
     $connector = new VertecConnector;
     $connector->withMockClient(new MockClient([GetUsersRequest::class => MockResponse::make(
         '<Envelope><Body><QueryResponse><Projektbearbeiter><objid>1</objid><KUERZEL>E1</KUERZEL><name>User 1</name></Projektbearbeiter></QueryResponse></Body></Envelope>'
     )]));
 
+    // Act
     $response = UserResponse::collectionFromResponse($connector->send(new GetUsersRequest));
 
+    // Assert
     expect($response->dto()[0]->abbreviation)->toBe('E1');
 });

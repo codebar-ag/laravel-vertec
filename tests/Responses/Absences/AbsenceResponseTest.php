@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use CodebarAg\Vertec\Dto\Absences\AbsenceDto;
 use CodebarAg\Vertec\Requests\Absences\GetAbsencesRequest;
 use CodebarAg\Vertec\Responses\Absences\AbsenceResponse;
@@ -18,8 +20,10 @@ function absenceResponse(MockResponse|Fixture $mock): AbsenceResponse
 }
 
 it('collectionFromResponse returns an array of AbsenceDto on success', function () {
+    // Act
     $response = absenceResponse(new VertecFixture('Absences/get-absences'));
 
+    // Assert
     expect($response->successful())->toBeTrue()
         ->and($response->dto())->toBeArray()->toHaveCount(2)
         ->and($response->dto()[0])->toBeInstanceOf(AbsenceDto::class)
@@ -38,6 +42,7 @@ it('collectionFromResponse returns an array of AbsenceDto on success', function 
 });
 
 it('leaves the end date and the type empty when Vertec has none', function () {
+    // Act
     // An absence as Vertec returned it when the fixture still held one without an end date and a type.
     $absence = absenceResponse(MockResponse::make(
         '<Envelope><Body><QueryResponse><Absence>'
@@ -48,6 +53,7 @@ it('leaves the end date and the type empty when Vertec has none', function () {
         200,
     ))->dto()[0];
 
+    // Assert
     expect($absence->from->toDateString())->toBe('2026-01-05')
         ->and($absence->to)->toBeNull()
         ->and($absence->typeId)->toBeNull()
@@ -56,6 +62,7 @@ it('leaves the end date and the type empty when Vertec has none', function () {
 });
 
 it('has no user for an absence that belongs to a group', function () {
+    // Act
     $absence = absenceResponse(MockResponse::make(
         '<Envelope><Body><QueryResponse><Absence>'
         .'<objid>2334</objid><active>1</active><user><objref>77</objref></user>'
@@ -65,20 +72,25 @@ it('has no user for an absence that belongs to a group', function () {
         200,
     ))->dto()[0];
 
+    // Assert
     expect($absence->userId)->toBeNull()
         ->and($absence->userAbbreviation)->toBeNull();
 });
 
 it('returns an empty array when Vertec returns no objects', function () {
+    // Act
     $response = absenceResponse(MockResponse::make('<Envelope><Body><QueryResponse/></Body></Envelope>', 200));
 
+    // Assert
     expect($response->successful())->toBeTrue()
         ->and($response->dto())->toBe([]);
 });
 
 it('returns null dto on failure', function () {
+    // Act
     $response = absenceResponse(new VertecFixture('Errors/fault'));
 
+    // Assert
     expect($response->failed())->toBeTrue()
         ->and($response->dto())->toBeNull()
         ->and($response->error())->toBe('Client Error(s) in XML input Error: no member named doesnotexist in class Project on line 1 col 144');

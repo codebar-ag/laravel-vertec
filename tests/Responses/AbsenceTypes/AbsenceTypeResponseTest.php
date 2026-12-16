@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use CodebarAg\Vertec\Dto\AbsenceTypes\AbsenceTypeDto;
 use CodebarAg\Vertec\Dto\AbsenceTypes\GetAbsenceTypesDto;
 use CodebarAg\Vertec\Facades\Vertec;
@@ -9,10 +11,13 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Saloon;
 
 it('returns an array of AbsenceTypeDto on success', function () {
+    // Arrange
     Saloon::fake([GetAbsenceTypesRequest::class => new VertecFixture('AbsenceTypes/get-absence-types')]);
 
+    // Act
     $response = Vertec::getAbsenceTypes();
 
+    // Assert
     expect($response->error())->toBeNull()
         ->and($response->dto())->toBeArray()->not->toBeEmpty()
         ->and($response->dto()[0])->toBeInstanceOf(AbsenceTypeDto::class)
@@ -31,6 +36,7 @@ it('returns an array of AbsenceTypeDto on success', function () {
 });
 
 it('reads the custom fields and the German names of an absence type', function () {
+    // Arrange
     Saloon::fake([GetAbsenceTypesRequest::class => MockResponse::make(
         '<Envelope><Body><QueryResponse>'
         .'<AbwesenheitsTyp><objid>1</objid><aktiv>1</aktiv><beschrieb>Description 1</beschrieb><code>A</code><art>0</art><priority>1</priority><bemerkung>Remarks 1</bemerkung><typeName>Type 1</typeName><kindName>Kind 1</kindName><customField0>Y</customField0></AbwesenheitsTyp>'
@@ -38,8 +44,10 @@ it('reads the custom fields and the German names of an absence type', function (
         .'</QueryResponse></Body></Envelope>'
     )]);
 
+    // Act
     $types = Vertec::getAbsenceTypes(new GetAbsenceTypesDto(customFields: ['Type_Approved']))->dto();
 
+    // Assert
     expect($types[0]->description)->toBe('Description 1')
         ->and($types[0]->active)->toBeTrue()
         ->and($types[0]->kind)->toBe(0)

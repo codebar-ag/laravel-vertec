@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace CodebarAg\Vertec\Tests;
 
 use CodebarAg\Vertec\Tests\Concerns\ReadsVertecCredentials;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use CodebarAg\Vertec\Dto\Absences\AbsenceDto;
 use CodebarAg\Vertec\Dto\Absences\GetAbsencesDto;
 use CodebarAg\Vertec\Dto\AbsenceTypes\GetAbsenceTypesDto;
@@ -7,8 +9,10 @@ use CodebarAg\Vertec\Facades\Vertec;
 use CodebarAg\Vertec\Responses\Absences\AbsenceResponse;
 
 it('can get absences', function () {
+    // Act
     $response = Vertec::getAbsences();
 
+    // Assert
     expect($response)->toBeInstanceOf(AbsenceResponse::class)
         ->and($response->successful())->toBeTrue()
         ->and($response->dto())->toBeArray()
@@ -33,77 +37,98 @@ function filteredAbsenceIds(GetAbsencesDto $filter, Closure $matches): array
 
 it('filters absences by whether they belong to a user', function () {
     foreach ([true, false] as $hasUser) {
+        // Act
         [$filtered, $expected] = filteredAbsenceIds(
             new GetAbsencesDto(hasUser: $hasUser),
             fn ($absence) => ($absence->userId !== null) === $hasUser,
         );
 
+        // Assert
         expect($filtered)->toBe($expected);
     }
 })->group('live');
 
 it('reads the absence types and filters absences by them', function () {
+    // Act
     $types = collect(Vertec::getAbsenceTypes()->dto());
 
+    // Assert
     expect($types)->not->toBeEmpty()
         ->and($types->pluck('code')->filter())->not->toBeEmpty();
 
+    // Act
     $used = collect(Vertec::getAbsences()->dto())->pluck('typeId')->filter()->unique()->values();
 
+    // Assert
     expect($types->pluck('id')->all())->toContain(...$used->all());
 
+    // Act
     [$filtered, $expected] = filteredAbsenceIds(
         new GetAbsencesDto(typeIds: $used->take(2)->all()),
         fn ($absence) => $used->take(2)->contains($absence->typeId),
     );
 
+    // Assert
     expect($filtered)->toBe($expected)->not->toBeEmpty();
 })->group('live');
 
 it('filters the absence types by their kind and by their ids', function () {
+    // Act
     $response = Vertec::getAbsenceTypes();
 
+    // Assert
     expect($response->error())->toBeNull();
 
+    // Arrange
     $first = collect($response->dto())->first();
 
     if ($first === null) {
         return;
     }
 
+    // Act
     $byKind = Vertec::getAbsenceTypes(new GetAbsenceTypesDto(kind: $first->kind));
 
+    // Assert
     expect($byKind->error())->toBeNull()
         ->and(collect($byKind->dto())->pluck('id')->all())->toContain($first->id)
         ->and(collect($byKind->dto())->pluck('kind')->unique()->values()->all())->toBe([$first->kind]);
 
+    // Act
     $byId = Vertec::getAbsenceTypes(new GetAbsenceTypesDto(ids: [$first->id]));
 
+    // Assert
     expect($byId->error())->toBeNull()
         ->and(collect($byId->dto())->pluck('id')->all())->toBe([$first->id]);
 })->group('live');
 
 it('filters absences by user', function () {
+    // Act
     $userIds = collect(Vertec::getAbsences()->dto())->pluck('userId')->filter()->unique();
 
+    // Assert
     expect($userIds)->not->toBeEmpty();
 
     foreach ($userIds as $userId) {
+        // Act
         [$filtered, $expected] = filteredAbsenceIds(
             new GetAbsencesDto(userId: $userId),
             fn ($absence) => $absence->userId === $userId,
         );
 
+        // Assert
         expect($filtered)->toBe($expected);
     }
 })->group('live');
 
 it('filters absences by the period they overlap', function (string $from, string $to) {
+    // Act
     [$filtered, $expected] = filteredAbsenceIds(
         new GetAbsencesDto(from: new DateTimeImmutable($from), to: new DateTimeImmutable($to)),
         fn ($absence) => $absence->from->toDateString() <= $to && ($absence->to ?? $absence->from)->toDateString() >= $from,
     );
 
+    // Assert
     expect($filtered)->toBe($expected);
 })->with([
     ['2026-11-01', '2026-11-30'],
@@ -114,10 +139,13 @@ it('filters absences by the period they overlap', function (string $from, string
 ])->group('live');
 
 it('filters absences by their first day', function () {
+    // Arrange
     $day = new DateTimeImmutable('2026-12-01');
 
+    // Act
     $response = Vertec::getAbsences(new GetAbsencesDto(startsFrom: $day));
 
+    // Assert
     expect($response->error())->toBeNull();
 
     foreach ($response->dto() as $absence) {
@@ -126,15 +154,21 @@ it('filters absences by their first day', function () {
 })->group('live');
 
 it('filters absences by type and by the active flag', function () {
+    // Act
     [$filtered, $expected] = filteredAbsenceIds(new GetAbsencesDto(typeCode: 'VAC'), fn ($absence) => $absence->typeCode === 'VAC');
 
+    // Assert
     expect($filtered)->toBe($expected);
 
+    // Act
     [$filtered, $expected] = filteredAbsenceIds(new GetAbsencesDto(active: true), fn ($absence) => $absence->active === true);
 
+    // Assert
     expect($filtered)->toBe($expected);
 
+    // Act
     [$filtered, $expected] = filteredAbsenceIds(new GetAbsencesDto(active: false), fn ($absence) => $absence->active === false);
 
+    // Assert
     expect($filtered)->toBe($expected);
 })->group('live');

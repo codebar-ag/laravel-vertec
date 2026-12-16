@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
 use CodebarAg\Vertec\Requests\Projects\GetProjectsRequest;
 use CodebarAg\Vertec\Tests\Support\VertecFixture;
@@ -8,14 +10,17 @@ use Saloon\Enums\Method;
 use Saloon\Laravel\Saloon;
 
 it('resolves the correct endpoint', function () {
+    // Act & Assert
     expect((new GetProjectsRequest)->resolveEndpoint())->toBe('/xml');
 });
 
 it('uses the POST method', function () {
+    // Act & Assert
     expect((new GetProjectsRequest)->getMethod())->toBe(Method::POST);
 });
 
 it('queries all objects with their members', function () {
+    // Act & Assert
     expect((string) (new GetProjectsRequest)->body())->toBe(
         '<Envelope><Body><Query>'
         .'<Selection><ocl>project</ocl></Selection>'
@@ -27,14 +32,17 @@ it('queries all objects with their members', function () {
 });
 
 it('can perform the request', function () {
+    // Arrange
     Saloon::fake([
         GetProjectsRequest::class => new VertecFixture('Projects/get-projects'),
     ]);
 
     $connector = new VertecConnector;
 
+    // Act
     $response = $connector->send(new GetProjectsRequest);
 
+    // Assert
     Saloon::assertSent(GetProjectsRequest::class);
 
     expect($response->status())->toBe(200)
@@ -42,6 +50,7 @@ it('can perform the request', function () {
 });
 
 it('filters the projects', function (GetProjectsDto $filter, string $ocl) {
+    // Act & Assert
     expect((string) (new GetProjectsRequest($filter))->body())
         ->toContain('<Selection><ocl>'.htmlspecialchars($ocl, ENT_XML1 | ENT_QUOTES).'</ocl></Selection>');
 })->with([
@@ -58,8 +67,10 @@ it('filters the projects', function (GetProjectsDto $filter, string $ocl) {
 ]);
 
 it('asks for custom fields', function () {
+    // Arrange
     $request = new GetProjectsRequest(new GetProjectsDto(customFields: ['Proj_Category', 'code', 'Proj_Category']));
 
+    // Act & Assert
     expect($request->customFields())->toBe(['Proj_Category', 'code'])
         ->and((string) $request->body())->toContain(
             '<Resultdef><member>code</member><member>regarding</member><member>description</member><member>projectnumber</member><member>docPath</member><member>projectmanager</member><member>type</member><member>active</member><member>modifiedDateTime</member>'
@@ -72,12 +83,15 @@ it('asks for custom fields', function () {
 });
 
 it('rejects a custom field name that would change the query', function () {
+    // Act & Assert
     (string) (new GetProjectsRequest(new GetProjectsDto(customFields: ["x') or ('"])))->body();
 })->throws(InvalidArgumentException::class);
 
 it('asks in German when the language is German', function () {
+    // Arrange
     config()->set('vertec.language', 'de');
 
+    // Act & Assert
     expect((string) (new GetProjectsRequest(new GetProjectsDto(active: true, code: 'RND-001', typeContains: 'Prod')))->body())->toBe(
         '<Envelope><Body><Query>'
         .'<Selection><ocl>projekt-&gt;select((aktiv) and (code = &apos;RND-001&apos;) and (typ.bezeichnung-&gt;sqlLike(&apos;%Prod%&apos;)))</ocl></Selection>'
