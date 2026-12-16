@@ -55,4 +55,9 @@ final class InvalidFilterException extends InvalidArgumentException
     {
         return new self('A filter text must not contain a single quote or a control character.');
     }
+
+    public static function invalidEncoding(): self
+    {
+        return new self('A text that is sent to Vertec must be valid UTF-8.');
+    }
 }

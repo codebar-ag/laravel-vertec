@@ -1,5 +1,6 @@
 <?php
 
+use CodebarAg\Vertec\Exceptions\InvalidFilterException;
 use CodebarAg\Vertec\Support\Xml;
 
 it('wraps a body in an envelope', function () {
@@ -28,3 +29,7 @@ it('builds XML that can be read again', function () {
     expect($xml)->not->toBeFalse()
         ->and((string) $xml->Body->ocl)->toBe("a < b & c > 'd'");
 });
+
+it('rejects a text that is not valid UTF-8', function () {
+    Xml::element('ocl', "code = 'A\xff'");
+})->throws(InvalidFilterException::class, 'A text that is sent to Vertec must be valid UTF-8.');
