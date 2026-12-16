@@ -40,7 +40,10 @@ arch('requests have the suffix Request and are query requests')
 arch('every request is a Saloon request that is cached')
     ->expect('CodebarAg\Vertec\Requests')
     ->toExtend(Request::class)
-    ->toImplement(Cacheable::class)
+    ->toImplement(Cacheable::class);
+
+arch('the query request caches with the cache plugin of Saloon')
+    ->expect(QueryRequest::class)
     ->toUseTrait(HasCaching::class);
 
 arch('responses have the suffix Response and are Vertec responses')
