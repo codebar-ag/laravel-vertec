@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace CodebarAg\Vertec\Dto\AbsenceTypes;
 
+use Carbon\CarbonImmutable;
 use CodebarAg\Vertec\Exceptions\InvalidResponseException;
 use CodebarAg\Vertec\Support\Value;
-use Illuminate\Support\Arr;
 
 class AbsenceTypeDto
 {
     /**
-     * @param  string|null  $code  Code of the absence type, for example "VAC". It does not depend on a language.
-     * @param  string|null  $name  Name of the absence type in the language of the API user, as AbsenceDto::$typeName.
-     * @param  array<string, string|null>  $customFields  The custom fields that were asked for, by name; null when a field is empty.
+     * @param  array<string, string|null>  $customFields
      * @param  array<string, mixed>  $values
      */
     public function __construct(
@@ -22,6 +20,12 @@ class AbsenceTypeDto
         public readonly ?string $name,
         public readonly ?string $description,
         public readonly bool $active,
+        public readonly int $kind,
+        public readonly ?string $kindName,
+        public readonly int $priority,
+        public readonly ?string $remarks,
+        public readonly ?CarbonImmutable $createdAt,
+        public readonly ?CarbonImmutable $modifiedAt,
         public readonly array $customFields,
         public readonly array $values,
     ) {}
@@ -39,8 +43,14 @@ class AbsenceTypeDto
             name: Value::nullableString($data, 'typeName'),
             description: Value::nullableString($data, 'description'),
             active: Value::bool($data, 'active'),
+            kind: Value::int($data, 'kind'),
+            kindName: Value::nullableString($data, 'kindName'),
+            priority: Value::int($data, 'priority'),
+            remarks: Value::nullableString($data, 'remarks'),
+            createdAt: Value::nullableDateTime($data, 'creationDateTime'),
+            modifiedAt: Value::nullableDateTime($data, 'modifiedDateTime'),
             customFields: Value::customFields($data),
-            values: Arr::except($data, ['objid', Value::CUSTOM_FIELDS]),
+            values: Value::members($data),
         );
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace CodebarAg\Vertec\Tests\Support;
 
 use CodebarAg\Vertec\Requests\QueryRequest;
@@ -43,6 +45,9 @@ class VertecFixture extends Fixture
         'entryDate' => '2026-01-0%d',
         'endDate' => '2026-01-1%d',
         'modifiedDateTime' => '2026-01-01T12:00:0%d',
+        'creationDateTime' => '2026-01-01T08:00:0%d',
+        'remarks' => 'Remarks %d',
+        'kindName' => 'Kind %d',
         'minutesAbsent' => '240',
     ];
 
@@ -60,6 +65,8 @@ class VertecFixture extends Fixture
         'datum' => 'entryDate',
         'bisdatum' => 'endDate',
         'minutenabwesend' => 'minutesAbsent',
+        'bemerkung' => 'remarks',
+        'art' => 'kind',
     ];
 
     /**
@@ -72,8 +79,11 @@ class VertecFixture extends Fixture
         'abwesenheitstyp' => 'TYPE%d',
     ];
 
-    /** Members that are kept as they are: flags, and the object id, which is numbered anew. */
-    private const array KEPT = ['objid', 'active', 'aktiv', 'userIsUser'];
+    /**
+     * Members that are kept as they are: flags, the object id, which is numbered anew, and the kind and
+     * priority of an absence type, which are small numbers of Vertec itself and no data of the instance.
+     */
+    private const array KEPT = ['objid', 'active', 'aktiv', 'userIsUser', 'kind', 'art', 'priority'];
 
     /** The placeholder of a member the fixture does not know. */
     private const string UNKNOWN_PLACEHOLDER = 'Value %d';

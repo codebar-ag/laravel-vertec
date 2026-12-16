@@ -8,9 +8,7 @@ use CodebarAg\Vertec\Dto\Projects\ProjectDto;
 use CodebarAg\Vertec\Responses\VertecResponse;
 use Saloon\Http\Response;
 
-/**
- * @extends VertecResponse<ProjectDto>
- */
+/** @extends VertecResponse<ProjectDto> */
 final readonly class ProjectResponse extends VertecResponse
 {
     public static function collectionFromResponse(Response $response): self

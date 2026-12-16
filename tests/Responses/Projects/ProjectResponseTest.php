@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
 use CodebarAg\Vertec\Dto\Projects\ProjectDto;
 use CodebarAg\Vertec\Requests\Projects\GetProjectsRequest;
@@ -19,8 +21,10 @@ function projectResponse(MockResponse|Fixture $mock): ProjectResponse
 }
 
 it('collectionFromResponse returns an array of ProjectDto on success', function () {
+    // Act
     $response = projectResponse(new VertecFixture('Projects/get-projects'));
 
+    // Assert
     expect($response->successful())->toBeTrue()
         ->and($response->dto())->toBeArray()->toHaveCount(3)
         ->and($response->dto()[0])->toBeInstanceOf(ProjectDto::class)
@@ -41,15 +45,19 @@ it('collectionFromResponse returns an array of ProjectDto on success', function 
 });
 
 it('returns an empty array when Vertec returns no objects', function () {
+    // Act
     $response = projectResponse(MockResponse::make('<Envelope><Body><QueryResponse/></Body></Envelope>', 200));
 
+    // Assert
     expect($response->successful())->toBeTrue()
         ->and($response->dto())->toBe([]);
 });
 
 it('returns null dto on failure', function (MockResponse|Fixture $mock, int $status, string $error) {
+    // Act
     $response = projectResponse($mock);
 
+    // Assert
     expect($response->successful())->toBeFalse()
         ->and($response->failed())->toBeTrue()
         ->and($response->status())->toBe($status)
@@ -62,6 +70,7 @@ it('returns null dto on failure', function (MockResponse|Fixture $mock, int $sta
 ]);
 
 it('returns the custom fields that were asked for by their name', function () {
+    // Arrange
     $connector = new VertecConnector;
     $connector->withMockClient(new MockClient([GetProjectsRequest::class => MockResponse::make(
         '<Envelope><Body><QueryResponse>'
@@ -71,15 +80,18 @@ it('returns the custom fields that were asked for by their name', function () {
         200,
     )]));
 
+    // Act
     $response = ProjectResponse::collectionFromResponse($connector->send(new GetProjectsRequest(
         new GetProjectsDto(customFields: ['Proj_Category', 'Proj Pfad']),
     )));
 
+    // Assert
     expect($response->dto()[0]->customFields)->toBe(['Proj_Category' => 'Text', 'Proj Pfad' => null])
         ->and($response->dto()[1]->customFields)->toBe(['Proj_Category' => null, 'Proj Pfad' => 'P:\B'])
         ->and($response->dto()[0]->values)->toBe(['code' => 'A']);
 });
 
 it('has no custom fields when none were asked for', function () {
+    // Act & Assert
     expect(projectResponse(new VertecFixture('Projects/get-projects'))->dto()[0]->customFields)->toBe([]);
 });

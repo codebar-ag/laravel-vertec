@@ -1,29 +1,36 @@
 <?php
 
+declare(strict_types=1);
+
 use CodebarAg\Vertec\Dto\Users\UserDto;
 use CodebarAg\Vertec\Exceptions\InvalidResponseException;
 
 it('maps all fields from response', function () {
+    // Act
     $dto = UserDto::fromResponse([
         'objid' => '1206',
-        'name' => 'Christoph Keller',
-        'abbreviation' => 'CKE',
+        'name' => 'Max Mustermann',
+        'abbreviation' => 'MMU',
         'Total' => '12.50',
     ]);
 
+    // Assert
     expect($dto->id)->toBe('1206')
-        ->and($dto->name)->toBe('Christoph Keller')
-        ->and($dto->abbreviation)->toBe('CKE')
-        ->and($dto->values)->toBe(['name' => 'Christoph Keller', 'abbreviation' => 'CKE', 'Total' => '12.50']);
+        ->and($dto->name)->toBe('Max Mustermann')
+        ->and($dto->abbreviation)->toBe('MMU')
+        ->and($dto->values)->toBe(['name' => 'Max Mustermann', 'abbreviation' => 'MMU', 'Total' => '12.50']);
 });
 
 it('requires the object id', function () {
-    UserDto::fromResponse(['name' => 'Christoph Keller']);
+    // Act & Assert
+    UserDto::fromResponse(['name' => 'Max Mustermann']);
 })->throws(InvalidResponseException::class, 'objid');
 
 it('sets the members Vertec may leave empty to null', function () {
+    // Act
     $dto = UserDto::fromResponse(['objid' => '1206', 'abbreviation' => '']);
 
+    // Assert
     expect($dto->name)->toBeNull()
         ->and($dto->abbreviation)->toBeNull()
         ->and($dto->values)->toBe(['abbreviation' => '']);

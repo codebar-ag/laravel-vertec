@@ -8,9 +8,7 @@ use CodebarAg\Vertec\Dto\AbsenceTypes\AbsenceTypeDto;
 use CodebarAg\Vertec\Responses\VertecResponse;
 use Saloon\Http\Response;
 
-/**
- * @extends VertecResponse<AbsenceTypeDto>
- */
+/** @extends VertecResponse<AbsenceTypeDto> */
 final readonly class AbsenceTypeResponse extends VertecResponse
 {
     public static function collectionFromResponse(Response $response): self

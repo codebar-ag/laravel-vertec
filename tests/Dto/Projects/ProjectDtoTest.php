@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 use CodebarAg\Vertec\Dto\Projects\ProjectDto;
 use CodebarAg\Vertec\Exceptions\InvalidResponseException;
 
 it('maps all fields from response', function () {
+    // Act
     $dto = ProjectDto::fromResponse([
         'objid' => '1195',
         'code' => 'PROCESS CONSULTING',
@@ -19,6 +22,7 @@ it('maps all fields from response', function () {
         'modifiedDateTime' => '2026-12-10T14:03:22',
     ]);
 
+    // Assert
     expect($dto->id)->toBe('1195')
         ->and($dto->code)->toBe('PROCESS CONSULTING')
         ->and($dto->regarding)->toBe('Prozessberatung')
@@ -36,6 +40,7 @@ it('maps all fields from response', function () {
 });
 
 it('maps the active flag', function (?string $active, ?bool $expected) {
+    // Act & Assert
     expect(ProjectDto::fromResponse(['objid' => '1', 'active' => $active])->active)->toBe($expected);
 })->with([
     ['1', true],
@@ -46,12 +51,15 @@ it('maps the active flag', function (?string $active, ?bool $expected) {
 ]);
 
 it('requires the object id', function () {
+    // Act & Assert
     ProjectDto::fromResponse(['code' => 'A']);
 })->throws(InvalidResponseException::class, 'objid');
 
 it('sets the members Vertec may leave empty to null', function (array $data) {
+    // Act
     $dto = ProjectDto::fromResponse($data);
 
+    // Assert
     expect($dto->code)->toBeNull()
         ->and($dto->regarding)->toBeNull()
         ->and($dto->description)->toBeNull()
@@ -67,16 +75,20 @@ it('sets the members Vertec may leave empty to null', function (array $data) {
 ]);
 
 it('maps the custom fields', function () {
+    // Act
     $dto = ProjectDto::fromResponse(['objid' => '1', 'code' => 'A', 'customFields' => ['Proj_Category' => 'Text', 'Proj_Leer' => '']]);
 
+    // Assert
     expect($dto->customFields)->toBe(['Proj_Category' => 'Text', 'Proj_Leer' => null])
         ->and($dto->values)->toBe(['code' => 'A']);
 });
 
 it('reads the project manager whatever case Vertec returns the member name in', function () {
+    // Act & Assert
     expect(ProjectDto::fromResponse(['objid' => '1', 'Projectmanager' => ['objref' => '301']])->managerId)->toBe('301');
 });
 
 it('rejects a last change that is not a point in time', function () {
+    // Act & Assert
     ProjectDto::fromResponse(['objid' => '1', 'modifiedDateTime' => 'yesterday']);
 })->throws(InvalidResponseException::class, 'modifiedDateTime');

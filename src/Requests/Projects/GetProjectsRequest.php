@@ -7,70 +7,46 @@ namespace CodebarAg\Vertec\Requests\Projects;
 use CodebarAg\Vertec\Dto\Projects\GetProjectsDto;
 use CodebarAg\Vertec\Requests\QueryRequest;
 use CodebarAg\Vertec\Support\Ocl;
+use CodebarAg\Vertec\Translations\Projects\GetProjectsTranslation;
+use CodebarAg\Vertec\Translations\Translation;
 
+/** @extends QueryRequest<GetProjectsDto> */
 class GetProjectsRequest extends QueryRequest
 {
-    public function __construct(protected readonly GetProjectsDto $filter = new GetProjectsDto) {}
+    public function __construct(GetProjectsDto $filter = new GetProjectsDto)
+    {
+        parent::__construct($filter);
+    }
+
+    /** @return class-string<Translation> */
+    protected function translation(): string
+    {
+        return GetProjectsTranslation::class;
+    }
 
     protected function ocl(): string
     {
-        return Ocl::select('project', [
-            Ocl::whereFlag('active', $this->filter->active),
-            Ocl::whereString('code', $this->filter->code),
-            Ocl::whereContains('type.designation', $this->filter->typeContains),
-            Ocl::whereAtOrAfter('modifiedDateTime', $this->filter->modifiedSince),
+        return Ocl::select($this->objects('project'), [
+            Ocl::whereFlag($this->key('active'), $this->filter->active),
+            Ocl::whereString($this->key('code'), $this->filter->code),
+            Ocl::whereContains($this->path('type.designation'), $this->filter->typeContains),
+            Ocl::whereAtOrAfter($this->key('modifiedDateTime'), $this->filter->modifiedSince),
             Ocl::whereCustomFields($this->filter->whereCustomFields),
         ]);
     }
 
-    /**
-     * The members are asked for by their English names: code, regarding, description, project number, document path,
-     * project manager, project type, active, last change.
-     *
-     * @return array<string, string>
-     */
+    /** @return array<int, string> */
     protected function members(): array
     {
-        return [
-            'code' => 'code',
-            'regarding' => 'betreffend',
-            'description' => 'beschrieb',
-            'projectnumber' => 'projektnummer',
-            'docPath' => 'dokPfad',
-            'projectmanager' => 'projektleiter',
-            'type' => 'typ',
-            'active' => 'aktiv',
-            'modifiedDateTime' => 'modifiedDateTime',
-        ];
+        return ['code', 'regarding', 'description', 'projectnumber', 'docPath', 'projectmanager', 'type', 'active', 'modifiedDateTime'];
     }
 
-    public function limit(): ?int
-    {
-        return $this->filter->limit;
-    }
-
-    public function offset(): int
-    {
-        return $this->filter->offset;
-    }
-
-    /**
-     * The project manager and the project type members only return an object id, so the abbreviation of the
-     * manager and the designation of the type are asked for on top.
-     *
-     * @return array<string, string>
-     */
+    /** @return array<string, string> */
     protected function expressions(): array
     {
         return [
-            'managerAbbreviation' => 'projectmanager.abbreviation',
-            'typeName' => 'type.designation',
+            'managerAbbreviation' => $this->path('projectmanager.abbreviation'),
+            'typeName' => $this->path('type.designation'),
         ];
-    }
-
-    /** @return array<int, string> */
-    public function customFields(): array
-    {
-        return array_values(array_unique($this->filter->customFields));
     }
 }

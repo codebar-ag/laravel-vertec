@@ -37,3 +37,6 @@ testbench.yaml
 
 # IDE
 /.openidea
+
+# AI assistants
+/CLAUDE.md

@@ -38,6 +38,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Vertec Language
+    |--------------------------------------------------------------------------
+    |
+    | The language your Vertec instance names its classes and members in:
+    | "en" for English, "de" for German. The requests ask Vertec with the
+    | names of this language. The DTOs are the same in every language.
+    | German is used when nothing is set.
+    |
+    */
+    'language' => env('VERTEC_LANGUAGE', 'de'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Vertec Timeouts
     |--------------------------------------------------------------------------
     |
@@ -49,4 +62,19 @@ return [
     'connect_timeout' => env('VERTEC_CONNECT_TIMEOUT', 30),
 
     'request_timeout' => env('VERTEC_REQUEST_TIMEOUT', 30),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Vertec Cache
+    |--------------------------------------------------------------------------
+    |
+    | The answer of Vertec to a request is kept in the cache, and the same
+    | request with the same API token is answered from there until the
+    | lifetime, in seconds, is over. A lifetime of 0 turns the cache off.
+    | Without a store the default cache store of the application is used.
+    |
+    */
+    'cache_store' => env('VERTEC_CACHE_STORE'),
+
+    'cache_lifetime' => env('VERTEC_CACHE_LIFETIME', 60),
 ];

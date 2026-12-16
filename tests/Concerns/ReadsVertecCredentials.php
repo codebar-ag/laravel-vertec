@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace CodebarAg\Vertec\Tests\Concerns;
 
 trait ReadsVertecCredentials

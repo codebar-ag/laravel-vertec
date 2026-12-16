@@ -5,25 +5,19 @@ declare(strict_types=1);
 namespace CodebarAg\Vertec\Support;
 
 use Carbon\CarbonImmutable;
-use Carbon\Exceptions\InvalidFormatException;
 use CodebarAg\Vertec\Exceptions\InvalidResponseException;
 use Illuminate\Support\Arr;
 
-/**
- * Reads the members of a returned object as the type they have in the Vertec class model.
- *
- * A member that Vertec may leave empty is read as null, a member that every object has is required.
- *
- * @internal
- */
+/** @internal */
 final class Value
 {
-    /** The key the custom fields of an object are kept under, by their name. */
     public const string CUSTOM_FIELDS = 'customFields';
 
+    private const string ISO_8601_DATE = '/^(\d{4})-(\d{2})-(\d{2})$/';
+
+    private const string ISO_8601_DATE_WITH_OPTIONAL_TIME_AND_ZONE = '/^(\d{4})-(\d{2})-(\d{2})([T ]([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?)?(Z|[+-]([01]\d|2[0-3]):?[0-5]\d)?$/';
+
     /**
-     * The custom fields that were asked for, by name. A custom field without a value is null.
-     *
      * @param  array<string, mixed>  $data
      * @return array<string, string|null>
      */
@@ -38,6 +32,15 @@ final class Value
 
     /**
      * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public static function members(array $data): array
+    {
+        return array_diff_key($data, ['objid' => true, self::CUSTOM_FIELDS => true]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
      *
      * @throws InvalidResponseException
      */
@@ -46,7 +49,7 @@ final class Value
         return self::nullableString($data, $key) ?? throw InvalidResponseException::missing($key);
     }
 
-    /** @param array<string, mixed> $data */
+    /** @param  array<string, mixed>  $data */
     public static function nullableString(array $data, string $key): ?string
     {
         $value = Arr::get($data, $key);
@@ -79,6 +82,16 @@ final class Value
             '0', 'N' => false,
             default => throw InvalidResponseException::invalid($key, $value),
         };
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws InvalidResponseException
+     */
+    public static function int(array $data, string $key): int
+    {
+        return self::nullableInt($data, $key) ?? throw InvalidResponseException::missing($key);
     }
 
     /**
@@ -124,20 +137,14 @@ final class Value
             return null;
         }
 
-        try {
-            $date = CarbonImmutable::createFromFormat('!Y-m-d', $value);
-        } catch (InvalidFormatException) {
-            $date = null;
+        if (! self::isDayOfTheCalendar(self::ISO_8601_DATE, $value)) {
+            throw InvalidResponseException::invalid($key, $value);
         }
 
-        return $date ?? throw InvalidResponseException::invalid($key, $value);
+        return CarbonImmutable::createFromFormat('!Y-m-d', $value) ?? throw InvalidResponseException::invalid($key, $value);
     }
 
     /**
-     * A point in time, which Vertec returns in ISO 8601 ("2026-11-05T14:03:22").
-     *
-     * Vertec returns it without a time zone, so it is read in the time zone of the Vertec instance.
-     *
      * @param  array<string, mixed>  $data
      *
      * @throws InvalidResponseException
@@ -150,22 +157,14 @@ final class Value
             return null;
         }
 
-        if (preg_match('/^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:?\d{2})?$/', $value) !== 1) {
+        if (! self::isDayOfTheCalendar(self::ISO_8601_DATE_WITH_OPTIONAL_TIME_AND_ZONE, $value)) {
             throw InvalidResponseException::invalid($key, $value);
         }
 
-        try {
-            return CarbonImmutable::parse($value, TimeZone::vertec());
-        } catch (InvalidFormatException) {
-            throw InvalidResponseException::invalid($key, $value);
-        }
+        return CarbonImmutable::parse($value, TimeZone::vertec());
     }
 
-    /**
-     * The object id a link member points to. Vertec returns the name of a link member in lower case.
-     *
-     * @param  array<string, mixed>  $data
-     */
+    /** @param  array<string, mixed>  $data */
     public static function nullableReference(array $data, string $key): ?string
     {
         $data = array_change_key_case($data);
@@ -184,5 +183,16 @@ final class Value
     public static function reference(array $data, string $key): string
     {
         return self::nullableReference($data, $key) ?? throw InvalidResponseException::missing($key);
+    }
+
+    private static function isDayOfTheCalendar(string $pattern, string $value): bool
+    {
+        if (preg_match($pattern, $value, $parts) !== 1) {
+            return false;
+        }
+
+        [, $year, $month, $day] = $parts;
+
+        return checkdate((int) $month, (int) $day, (int) $year);
     }
 }

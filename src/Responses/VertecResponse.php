@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace CodebarAg\Vertec\Responses;
 
+use CodebarAg\Vertec\Contracts\Filter;
 use CodebarAg\Vertec\Requests\QueryRequest;
 use CodebarAg\Vertec\Support\Value;
+use CodebarAg\Vertec\Support\Xml;
 use Saloon\Http\Response;
 use SimpleXMLElement;
 
-/**
- * @template TDto of object
- */
+/** @template TDto of object */
 abstract readonly class VertecResponse
 {
     private ?SimpleXMLElement $message;
@@ -21,7 +21,7 @@ abstract readonly class VertecResponse
 
     final protected function __construct(private Response $response)
     {
-        $this->message = $this->parse($response->body());
+        $this->message = Xml::message($response->body());
         $this->dto = $this->successful() ? array_map($this->toDto(...), $this->objects()) : null;
     }
 
@@ -39,9 +39,7 @@ abstract readonly class VertecResponse
 
     public function successful(): bool
     {
-        return $this->response->successful()
-            && $this->message !== null
-            && $this->message->getName() !== 'Fault';
+        return $this->response->successful() && Xml::isAnswer($this->message);
     }
 
     public function failed(): bool
@@ -82,48 +80,41 @@ abstract readonly class VertecResponse
         foreach ($this->message->children() as $object) {
             $values = $this->values($object);
 
-            if (is_array($values)) {
-                $objects[] = $this->withCustomFields($this->withEnglishNames($values));
+            if (! is_array($values)) {
+                continue;
             }
+
+            $objects[] = $this->withCustomFields($this->withKeyWords($values));
         }
 
         return $objects;
     }
 
     /**
-     * Puts every member under its English name.
-     *
-     * A Vertec instance that still names its model in German returns a member under its German name,
-     * whichever name it was asked for by. Upper and lower case of a name are not told apart, as in Vertec.
-     *
      * @param  array<string, mixed>  $values
      * @return array<string, mixed>
      */
-    private function withEnglishNames(array $values): array
+    private function withKeyWords(array $values): array
     {
-        $request = $this->response->getRequest();
-        $germanNames = $request instanceof QueryRequest ? $request->germanNames() : [];
+        $keyWords = $this->queryRequest()?->memberNames() ?? [];
         $named = [];
 
         foreach ($values as $name => $value) {
-            $named[$germanNames[strtolower($name)] ?? $name] = $value;
+            $named[$keyWords[strtolower($name)] ?? $name] = $value;
         }
 
         return $named;
     }
 
     /**
-     * Collects the custom fields the request asked for under their names.
-     *
      * @param  array<string, mixed>  $values
      * @return array<string, mixed>
      */
     private function withCustomFields(array $values): array
     {
-        $request = $this->response->getRequest();
         $customFields = [];
 
-        foreach ($request instanceof QueryRequest ? $request->customFields() : [] as $position => $name) {
+        foreach ($this->queryRequest()?->customFields() ?? [] as $position => $name) {
             $alias = QueryRequest::CUSTOM_FIELD_ALIAS.$position;
             $customFields[$name] = $values[$alias] ?? null;
             unset($values[$alias]);
@@ -148,23 +139,11 @@ abstract readonly class VertecResponse
         return $values;
     }
 
-    private function parse(string $body): ?SimpleXMLElement
+    /** @return QueryRequest<Filter>|null */
+    private function queryRequest(): ?QueryRequest
     {
-        if (trim($body) === '') {
-            return null;
-        }
+        $request = $this->response->getRequest();
 
-        $previous = libxml_use_internal_errors(true);
-        $envelope = simplexml_load_string($body);
-        libxml_clear_errors();
-        libxml_use_internal_errors($previous);
-
-        if ($envelope === false) {
-            return null;
-        }
-
-        $messages = $envelope->xpath('/*/*[local-name()="Body"]/*') ?: [];
-
-        return $messages[0] ?? null;
+        return $request instanceof QueryRequest ? $request : null;
     }
 }

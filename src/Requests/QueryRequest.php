@@ -4,80 +4,157 @@ declare(strict_types=1);
 
 namespace CodebarAg\Vertec\Requests;
 
+use CodebarAg\Vertec\Contracts\Filter;
+use CodebarAg\Vertec\Exceptions\InvalidLanguageException;
+use CodebarAg\Vertec\Exceptions\UnknownKeyWordException;
 use CodebarAg\Vertec\Support\Ocl;
 use CodebarAg\Vertec\Support\Xml;
+use CodebarAg\Vertec\Translations\Translation;
+use Illuminate\Support\Facades\Cache;
+use Saloon\CachePlugin\Contracts\Cacheable;
+use Saloon\CachePlugin\Contracts\Driver;
+use Saloon\CachePlugin\Drivers\LaravelCacheDriver;
+use Saloon\CachePlugin\Helpers\CacheKeyHelper;
+use Saloon\CachePlugin\Traits\HasCaching;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
+use Saloon\Http\PendingRequest;
 use Saloon\Http\Request;
+use Saloon\Http\Response;
 use Saloon\Traits\Body\HasXmlBody;
 
-abstract class QueryRequest extends Request implements HasBody
+/** @template TFilter of Filter */
+abstract class QueryRequest extends Request implements Cacheable, HasBody
 {
+    use HasCaching {
+        bootHasCaching as private bootCacheWithALifetime;
+    }
     use HasXmlBody;
 
-    /** The custom field at position 0 is returned as "customField0", and so on. */
     public const string CUSTOM_FIELD_ALIAS = 'customField';
 
+    private const int DEFAULT_CACHE_LIFETIME_IN_SECONDS = 60;
+
     protected Method $method = Method::POST;
+
+    /** @param  TFilter  $filter */
+    public function __construct(protected readonly Filter $filter) {}
 
     public function resolveEndpoint(): string
     {
         return '/xml';
     }
 
-    /** The objects that are asked for, before they are cut to a page. */
+    public function bootHasCaching(PendingRequest $pendingRequest): void
+    {
+        if ($this->cacheExpiryInSeconds() === 0) {
+            return;
+        }
+
+        $this->bootCacheWithALifetime($pendingRequest);
+    }
+
+    public function resolveCacheDriver(): Driver
+    {
+        $store = config('vertec.cache_store');
+
+        return new LaravelCacheDriver(Cache::store(is_string($store) && $store !== '' ? $store : null));
+    }
+
+    public function cacheExpiryInSeconds(): int
+    {
+        $lifetime = config('vertec.cache_lifetime');
+
+        return is_numeric($lifetime) && (int) $lifetime >= 0 ? (int) $lifetime : self::DEFAULT_CACHE_LIFETIME_IN_SECONDS;
+    }
+
+    public function hasRequestFailed(Response $response): ?bool
+    {
+        return Xml::isAnswer(Xml::message($response->body())) ? null : true;
+    }
+
+    protected function cacheKey(PendingRequest $pendingRequest): string
+    {
+        return CacheKeyHelper::create($pendingRequest).$this->body()->all();
+    }
+
+    /** @return array<int, Method> */
+    protected function getCacheableMethods(): array
+    {
+        return [Method::POST];
+    }
+
+    /** @return class-string<Translation> */
+    abstract protected function translation(): string;
+
+    /**
+     * @throws InvalidLanguageException
+     * @throws UnknownKeyWordException
+     */
+    protected function key(string $key): string
+    {
+        return $this->translation()::key($key, Translation::language());
+    }
+
+    /**
+     * @throws InvalidLanguageException
+     * @throws UnknownKeyWordException
+     */
+    protected function class(string $key): string
+    {
+        return $this->translation()::class($key, Translation::language());
+    }
+
+    /**
+     * @throws InvalidLanguageException
+     * @throws UnknownKeyWordException
+     */
+    protected function objects(string $key): string
+    {
+        return $this->translation()::objects($key, Translation::language());
+    }
+
+    /**
+     * @throws InvalidLanguageException
+     * @throws UnknownKeyWordException
+     */
+    protected function path(string $path): string
+    {
+        return $this->translation()::path($path, Translation::language());
+    }
+
     abstract protected function ocl(): string;
 
-    /**
-     * The members that are read for every object: the English name of each member, with its German name.
-     *
-     * A member is asked for by its English name. A Vertec instance that still names its model in German
-     * understands that name, but returns the value under the German name, see germanNames().
-     *
-     * @return array<string, string>
-     */
+    /** @return array<int, string> */
     abstract protected function members(): array;
 
-    /**
-     * The German names of the members that are asked for, in lower case, with the English name each stands for.
-     *
-     * @return array<string, string>
-     */
-    public function germanNames(): array
+    /** @return array<string, string> */
+    public function memberNames(): array
     {
-        return collect($this->members())
-            ->mapWithKeys(fn (string $german, string $english): array => [strtolower($german) => $english])
-            ->all();
+        return $this->translation()::names($this->members());
     }
 
-    /** The number of objects that are asked for at most. Null: all of them. */
     public function limit(): ?int
     {
-        return null;
+        return $this->filter->limit;
     }
 
-    /** The number of objects that are skipped before the first one that is asked for. */
     public function offset(): int
     {
-        return 0;
+        return $this->filter->offset;
     }
 
-    /**
-     * OCL expressions that are evaluated for every object, keyed by the name their value is returned under.
-     *
-     * @return array<string, string>
-     */
+    /** @return array<string, string> */
     protected function expressions(): array
     {
         return [];
     }
 
-    /**
-     * The names of the custom fields (Zusatzfelder) that are read for every object, each name once.
-     *
-     * @return array<int, string>
-     */
-    abstract public function customFields(): array;
+    /** @return array<int, string> */
+    public function customFields(): array
+    {
+        return array_values(array_unique($this->filter->customFields));
+    }
 
     protected function defaultBody(): string
     {
@@ -91,8 +168,8 @@ abstract class QueryRequest extends Request implements HasBody
 
     private function memberElements(): string
     {
-        return collect(array_keys($this->members()))
-            ->map(fn (string $member): string => Xml::element('member', $member))
+        return collect($this->members())
+            ->map(fn (string $key): string => Xml::element('member', $this->key($key)))
             ->implode('');
     }
 
@@ -104,12 +181,7 @@ abstract class QueryRequest extends Request implements HasBody
             ->implode('');
     }
 
-    /**
-     * A custom field is not asked for under its own name: Vertec returns a value as an XML element of that name,
-     * and a custom field may be named like a member or in a way no element can be named.
-     *
-     * @return array<string, string>
-     */
+    /** @return array<string, string> */
     private function customFieldExpressions(): array
     {
         return collect($this->customFields())
