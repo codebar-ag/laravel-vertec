@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace CodebarAg\Vertec\Support;
 
+use CodebarAg\Vertec\Exceptions\InvalidFilterException;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Support\Arr;
-use InvalidArgumentException;
 
 /**
  * Builds the OCL expressions of a query, so that a filter value can never change the expression it is put into.
@@ -39,19 +39,19 @@ final class Ocl
     public static function page(string $ocl, ?int $limit, int $offset = 0): string
     {
         if ($offset < 0) {
-            throw new InvalidArgumentException('An offset must not be below zero, '.$offset.' given.');
+            throw InvalidFilterException::negativeOffset($offset);
+        }
+
+        if ($limit === null && $offset > 0) {
+            throw InvalidFilterException::offsetWithoutLimit();
         }
 
         if ($limit === null) {
-            if ($offset > 0) {
-                throw new InvalidArgumentException('An offset needs a limit.');
-            }
-
             return $ocl;
         }
 
         if ($limit < 1) {
-            throw new InvalidArgumentException('A limit must be at least 1, '.$limit.' given.');
+            throw InvalidFilterException::limitBelowOne($limit);
         }
 
         return sprintf('%s->orderby(objid)->subSequence(%d, %d)', $ocl, $offset + 1, $offset + $limit);
@@ -101,7 +101,7 @@ final class Ocl
         }
 
         if ($value === '') {
-            throw new InvalidArgumentException('A filter text must not be empty, pass null to leave the filter out.');
+            throw InvalidFilterException::emptyText();
         }
 
         return sprintf('%s = %s', $member, self::string($value));
@@ -140,7 +140,7 @@ final class Ocl
         }
 
         if ($value === '') {
-            throw new InvalidArgumentException('A filter text must not be empty, pass null to leave the filter out.');
+            throw InvalidFilterException::emptyText();
         }
 
         return sprintf('%s->sqlLike(%s)', $member, self::string('%'.$value.'%'));
@@ -217,11 +217,11 @@ final class Ocl
 
         foreach ($values as $name => $value) {
             if (! is_string($name) || $name === '') {
-                throw new InvalidArgumentException('A custom field is filtered by its name, as the key of its value.');
+                throw InvalidFilterException::customFieldWithoutName();
             }
 
             if ($value === '') {
-                throw new InvalidArgumentException('A filter text must not be empty, pass null for a custom field without a value.');
+                throw InvalidFilterException::emptyCustomFieldText();
             }
 
             $text = match ($value) {
@@ -270,7 +270,7 @@ final class Ocl
     public static function id(string $id): string
     {
         if (! ctype_digit($id)) {
-            throw new InvalidArgumentException('A Vertec object id consists of digits only, "'.$id.'" given.');
+            throw InvalidFilterException::objectId($id);
         }
 
         return $id;
@@ -279,7 +279,7 @@ final class Ocl
     public static function string(string $value): string
     {
         if (preg_match('/[\'\x00-\x1F]/', $value) === 1) {
-            throw new InvalidArgumentException('A filter text must not contain a single quote or a control character.');
+            throw InvalidFilterException::unsafeText();
         }
 
         return "'".$value."'";
