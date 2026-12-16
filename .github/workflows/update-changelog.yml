@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   update:
-    runs-on: ${{ vars.USE_GITHUB_RUNNER == 'true' && fromJSON('{"labels":["ubuntu-latest"]}') || fromJSON('{"group":"Default"}') }}
+    runs-on: ubuntu-latest
     timeout-minutes: 5
 
     steps:

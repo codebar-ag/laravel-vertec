@@ -10,7 +10,7 @@ concurrency:
 
 jobs:
   live-test:
-    runs-on: ${{ vars.USE_GITHUB_RUNNER == 'true' && fromJSON('{"labels":["ubuntu-latest"]}') || fromJSON('{"group":"Default"}') }}
+    runs-on: ubuntu-latest
     strategy:
       # one PHP version after the other: the live suite writes to a real instance
       fail-fast: false
