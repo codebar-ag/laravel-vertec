@@ -42,6 +42,7 @@ it('maps all fields from response', function () {
     expect($dto->id)->toBe('4712')
         ->and($dto->userId)->toBe('301')
         ->and($dto->userAbbreviation)->toBe('MMU')
+        ->and($dto->groupId)->toBeNull()
         ->and($dto->modifiedAt?->toDateTimeString())->toBe('2026-12-01 08:15:00')
         ->and($dto->typeId)->toBe('1002')
         ->and($dto->typeCode)->toBe('VAC')
@@ -108,3 +109,21 @@ it('rejects a value of the wrong type', function (string $key, string $value) {
     ['active', 'maybe'],
     ['minutesAbsent', 'many'],
 ])->throws(InvalidResponseException::class);
+
+it('has the id of the group when the absence belongs to a group', function () {
+    // Act
+    $dto = AbsenceDto::fromResponse(absenceData(['user' => ['objref' => '77'], 'userIsUser' => 'N']));
+
+    // Assert
+    expect($dto->groupId)->toBe('77')
+        ->and($dto->userId)->toBeNull();
+});
+
+it('has neither a user nor a group when the absence belongs to no one', function () {
+    // Act
+    $dto = AbsenceDto::fromResponse(absenceData(['user' => ['objref' => ''], 'userIsUser' => 'N']));
+
+    // Assert
+    expect($dto->groupId)->toBeNull()
+        ->and($dto->userId)->toBeNull();
+});

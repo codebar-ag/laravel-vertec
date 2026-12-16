@@ -172,3 +172,28 @@ it('filters absences by type and by the active flag', function () {
     // Assert
     expect($filtered)->toBe($expected);
 })->group('live');
+
+it('filters absences by one of several type codes', function () {
+    // Arrange
+    $codes = collect(Vertec::getAbsences()->dto())->pluck('typeCode')->filter()->unique()->take(2)->values()->all();
+
+    // Act
+    [$filtered, $expected] = filteredAbsenceIds(
+        new GetAbsencesDto(typeCodes: $codes),
+        fn ($absence) => in_array($absence->typeCode, $codes, true),
+    );
+
+    // Assert
+    expect($codes)->not->toBeEmpty()
+        ->and($filtered)->toBe($expected);
+})->group('live');
+
+it('has a user, a group or no one for every absence, never both', function () {
+    // Act
+    $absences = Vertec::getAbsences()->dto();
+
+    // Assert
+    foreach ($absences as $absence) {
+        expect($absence->userId !== null && $absence->groupId !== null)->toBeFalse();
+    }
+})->group('live');

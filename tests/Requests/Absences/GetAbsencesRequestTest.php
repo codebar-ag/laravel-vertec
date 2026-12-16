@@ -70,6 +70,7 @@ it('filters the absences', function (GetAbsencesDto $filter, string $ocl) {
     'of a user' => [fn () => new GetAbsencesDto(hasUser: true), 'absence->select((user.oclIsKindOf(User)))'],
     'not of a user' => [fn () => new GetAbsencesDto(hasUser: false), 'absence->select((not user.oclIsKindOf(User)))'],
     'one of several types' => [fn () => new GetAbsencesDto(active: true, typeIds: ['1002', '1003', '1002']), 'absence->select((active) and ((typelink.objid = 1002) or (typelink.objid = 1003)))'],
+    'one of several type codes' => [fn () => new GetAbsencesDto(active: true, typeCodes: ['VAC', 'COMP', 'VAC']), "absence->select((active) and ((typelink.code = 'VAC') or (typelink.code = 'COMP')))"],
     'custom field without a value' => [fn () => new GetAbsencesDto(whereCustomFields: ['Abs_Note' => null]), "absence->select(((customFieldAsString('Abs_Note') = '')))"],
     'active and limit' => [fn () => new GetAbsencesDto(active: true, limit: 100), 'absence->select((active))->orderby(objid)->subSequence(1, 100)'],
 ]);
@@ -99,7 +100,7 @@ it('asks in German when the language is German', function () {
     // Arrange
     config()->set('vertec.language', 'de');
 
-    $filter = new GetAbsencesDto(userId: '1001', from: new DateTimeImmutable('2026-12-01'), startsFrom: new DateTimeImmutable('2026-11-01'), typeCode: 'VAC', hasUser: true, typeIds: ['1002']);
+    $filter = new GetAbsencesDto(userId: '1001', from: new DateTimeImmutable('2026-12-01'), startsFrom: new DateTimeImmutable('2026-11-01'), typeCode: 'VAC', hasUser: true, typeIds: ['1002'], typeCodes: ['VAC', 'COMP']);
 
     // Act & Assert
     expect((string) (new GetAbsencesRequest($filter))->body())->toBe(
@@ -110,7 +111,8 @@ it('asks in German when the language is German', function () {
             .' and (datum >= encodeDate(2026,11,1))'
             ." and (typlink.code = 'VAC')"
             .' and (bearbeiter.oclIsKindOf(Projektbearbeiter))'
-            .' and ((typlink.objid = 1002)))',
+            .' and ((typlink.objid = 1002))'
+            ." and ((typlink.code = 'VAC') or (typlink.code = 'COMP')))",
             ENT_XML1 | ENT_QUOTES
         ).'</ocl></Selection>'
         .'<Resultdef>'
@@ -123,3 +125,11 @@ it('asks in German when the language is German', function () {
         .'</Query></Body></Envelope>'
     );
 });
+
+it('rejects a type code that would change the query', function (string $code) {
+    // Act & Assert
+    (new GetAbsencesRequest(new GetAbsencesDto(typeCodes: [$code])))->body();
+})->with([
+    'single quote' => ["VAC' or true or '"],
+    'empty' => [''],
+])->throws(InvalidArgumentException::class);

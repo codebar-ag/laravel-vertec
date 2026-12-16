@@ -74,7 +74,8 @@ it('has no user for an absence that belongs to a group', function () {
 
     // Assert
     expect($absence->userId)->toBeNull()
-        ->and($absence->userAbbreviation)->toBeNull();
+        ->and($absence->userAbbreviation)->toBeNull()
+        ->and($absence->groupId)->toBe('77');
 });
 
 it('returns an empty array when Vertec returns no objects', function () {

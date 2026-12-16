@@ -11,6 +11,7 @@ class GetAbsencesDto implements Filter
 {
     /**
      * @param  array<int, string>  $typeIds
+     * @param  array<int, string>  $typeCodes
      * @param  array<int, string>  $customFields
      * @param  array<string, string|bool|null>  $whereCustomFields
      */
@@ -23,6 +24,7 @@ class GetAbsencesDto implements Filter
         public readonly ?bool $active = null,
         public readonly ?bool $hasUser = null,
         public readonly array $typeIds = [],
+        public readonly array $typeCodes = [],
         public readonly array $customFields = [],
         public readonly array $whereCustomFields = [],
         public readonly ?int $limit = null,
