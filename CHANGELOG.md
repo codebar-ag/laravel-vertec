@@ -2,6 +2,17 @@
 
 All notable changes to `laravel-vertec` will be documented in this file.
 
+## v14.6.0 - 2026-12-18
+
+### What's new
+
+- **Users:** New filter `groupId` on `GetUsersDto`: only the users that are members of this user group.
+- **Absences:** New filter `userGroupId` on `GetAbsencesDto`: the absences of the members of this user group and those of the group itself, for example its public holidays.
+
+Both filters ask Vertec from the group to its members, so the API user needs no read access to the groups of a user. An id that is not a number throws an `InvalidFilterException`.
+
+**Full Changelog**: https://github.com/codebar-ag/laravel-vertec/compare/v14.5.0...v14.6.0
+
 ## v14.4.0 - 2026-12-16
 
 ### What's new
