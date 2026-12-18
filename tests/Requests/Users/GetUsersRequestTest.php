@@ -25,7 +25,7 @@ it('queries all objects with their members', function () {
     expect((string) (new GetUsersRequest)->body())->toBe(
         '<Envelope><Body><Query>'
         .'<Selection><ocl>user</ocl></Selection>'
-        .'<Resultdef><member>name</member><member>abbreviation</member></Resultdef>'
+        .'<Resultdef><member>name</member><member>abbreviation</member><member>correspondenceEmail</member></Resultdef>'
         .'</Query></Body></Envelope>'
     );
 });
@@ -83,7 +83,7 @@ it('asks in German when the language is German', function () {
     expect((string) (new GetUsersRequest(new GetUsersDto(active: true)))->body())->toBe(
         '<Envelope><Body><Query>'
         .'<Selection><ocl>projektbearbeiter-&gt;select((aktiv))</ocl></Selection>'
-        .'<Resultdef><member>name</member><member>kuerzel</member></Resultdef>'
+        .'<Resultdef><member>name</member><member>kuerzel</member><member>briefEmail</member></Resultdef>'
         .'</Query></Body></Envelope>'
     );
 });
@@ -96,7 +96,7 @@ it('asks for the users of a group in German when the language is German', functi
     expect((string) (new GetUsersRequest(new GetUsersDto(active: true, groupId: '1004')))->body())->toBe(
         '<Envelope><Body><Query>'
         .'<Selection><ocl>benutzergruppe-&gt;select(objid = 1004).benutzer-&gt;select((oclIsKindOf(Projektbearbeiter)))-&gt;select((aktiv))</ocl></Selection>'
-        .'<Resultdef><member>name</member><member>kuerzel</member></Resultdef>'
+        .'<Resultdef><member>name</member><member>kuerzel</member><member>briefEmail</member></Resultdef>'
         .'</Query></Body></Envelope>'
     );
 });

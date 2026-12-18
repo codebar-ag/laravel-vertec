@@ -17,6 +17,7 @@ class UserDto
         public readonly string $id,
         public readonly ?string $name,
         public readonly ?string $abbreviation,
+        public readonly ?string $email,
         public readonly array $customFields,
         public readonly array $values,
     ) {}
@@ -32,6 +33,7 @@ class UserDto
             id: Value::string($data, 'objid'),
             name: Value::nullableString($data, 'name'),
             abbreviation: Value::nullableString($data, 'abbreviation'),
+            email: Value::nullableString($data, 'correspondenceEmail'),
             customFields: Value::customFields($data),
             values: Value::members($data),
         );

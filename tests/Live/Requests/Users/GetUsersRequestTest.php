@@ -19,6 +19,19 @@ it('can get users', function () {
         ->each->toBeInstanceOf(UserDto::class);
 })->group('live');
 
+it('reads the email of the users', function () {
+    // Act
+    $response = Vertec::getUsers();
+
+    // Assert
+    expect($response->error())->toBeNull();
+
+    foreach ($response->dto() as $user) {
+        expect($user->values)->toHaveKey('correspondenceEmail')
+            ->and($user->email === null || str_contains($user->email, '@'))->toBeTrue();
+    }
+})->group('live');
+
 it('can filter users', function () {
     // Act
     $response = Vertec::getUsers(new GetUsersDto(active: true));

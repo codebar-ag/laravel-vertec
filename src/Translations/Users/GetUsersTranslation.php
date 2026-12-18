@@ -22,6 +22,10 @@ final class GetUsersTranslation extends Translation
                 Language::English => 'abbreviation',
                 Language::German => 'kuerzel',
             },
+            'correspondenceEmail' => match ($language) {
+                Language::English => 'correspondenceEmail',
+                Language::German => 'briefEmail',
+            },
             'active' => match ($language) {
                 Language::English => 'active',
                 Language::German => 'aktiv',

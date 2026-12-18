@@ -11,6 +11,7 @@ it('maps all fields from response', function () {
         'objid' => '1206',
         'name' => 'Max Mustermann',
         'abbreviation' => 'MMU',
+        'correspondenceEmail' => 'max.mustermann@example.com',
         'Total' => '12.50',
     ]);
 
@@ -18,7 +19,8 @@ it('maps all fields from response', function () {
     expect($dto->id)->toBe('1206')
         ->and($dto->name)->toBe('Max Mustermann')
         ->and($dto->abbreviation)->toBe('MMU')
-        ->and($dto->values)->toBe(['name' => 'Max Mustermann', 'abbreviation' => 'MMU', 'Total' => '12.50']);
+        ->and($dto->email)->toBe('max.mustermann@example.com')
+        ->and($dto->values)->toBe(['name' => 'Max Mustermann', 'abbreviation' => 'MMU', 'correspondenceEmail' => 'max.mustermann@example.com', 'Total' => '12.50']);
 });
 
 it('requires the object id', function () {
@@ -28,10 +30,11 @@ it('requires the object id', function () {
 
 it('sets the members Vertec may leave empty to null', function () {
     // Act
-    $dto = UserDto::fromResponse(['objid' => '1206', 'abbreviation' => '']);
+    $dto = UserDto::fromResponse(['objid' => '1206', 'abbreviation' => '', 'correspondenceEmail' => '']);
 
     // Assert
     expect($dto->name)->toBeNull()
         ->and($dto->abbreviation)->toBeNull()
-        ->and($dto->values)->toBe(['abbreviation' => '']);
+        ->and($dto->email)->toBeNull()
+        ->and($dto->values)->toBe(['abbreviation' => '', 'correspondenceEmail' => '']);
 });

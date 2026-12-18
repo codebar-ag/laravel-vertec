@@ -26,7 +26,7 @@ Requires `VERTEC_URL` (base URL of the Vertec instance) and `VERTEC_API_TOKEN` i
 ```php
 use CodebarAg\Vertec\Facades\Vertec;
 
-$users = Vertec::getUsers()->dto(); // UserDto[]: id, name, abbreviation, customFields, values
+$users = Vertec::getUsers()->dto(); // UserDto[]: id, name, abbreviation, email, customFields, values
 
 $absences = Vertec::getAbsences()->dto();   // AbsenceDto[]: id, userId, userAbbreviation, groupId, typeId, typeCode, typeName, from, to, minutes, active, modifiedAt, customFields, values
 

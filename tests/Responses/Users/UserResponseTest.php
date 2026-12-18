@@ -26,7 +26,9 @@ it('collectionFromResponse returns an array of UserDto on success', function () 
         ->and($response->dto()[0]->id)->toBe('101')
         ->and($response->dto()[0]->name)->toBe('User 1')
         ->and($response->dto()[0]->abbreviation)->toBeNull()
-        ->and($response->dto()[1]->abbreviation)->toBe('E2');
+        ->and($response->dto()[0]->email)->toBeNull()
+        ->and($response->dto()[1]->abbreviation)->toBe('E2')
+        ->and($response->dto()[1]->email)->toBe('user2@example.com');
 });
 
 it('returns null dto on failure', function () {
