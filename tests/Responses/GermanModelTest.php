@@ -46,7 +46,8 @@ it('reads users from an instance that answers with German names', function () {
         ->and($response->dto()[0]->id)->toBe('101')
         ->and($response->dto()[0]->name)->toBe('User 1')
         ->and($response->dto()[0]->abbreviation)->toBe('E1')
-        ->and($response->dto()[0]->values)->toHaveKeys(['name', 'abbreviation'])->not->toHaveKey('kuerzel');
+        ->and($response->dto()[0]->email)->toBe('user1@example.com')
+        ->and($response->dto()[0]->values)->toHaveKeys(['name', 'abbreviation', 'correspondenceEmail'])->not->toHaveKey('kuerzel')->not->toHaveKey('briefEmail');
 });
 
 it('reads projects from an instance that answers with German names', function () {

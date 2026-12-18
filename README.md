@@ -147,6 +147,7 @@ $users = $response->dto(); // UserDto[]
 $users[0]->id;           // Vertec object id
 $users[0]->name;
 $users[0]->abbreviation;
+$users[0]->email;        // email address for correspondence with the user (German "Brief-E-Mail"); null when it is not set
 $users[0]->customFields; // the custom fields that were asked for, see "Custom Fields"
 $users[0]->values;       // every returned member, as returned by Vertec
 ```

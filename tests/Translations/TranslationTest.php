@@ -92,7 +92,7 @@ it('has a name in every language for every key word a request uses', function (s
         }
     }
 })->with([
-    'users' => [GetUsersTranslation::class, ['name', 'abbreviation', 'active', 'members'], ['user', 'group']],
+    'users' => [GetUsersTranslation::class, ['name', 'abbreviation', 'correspondenceEmail', 'active', 'members'], ['user', 'group']],
     'projects' => [GetProjectsTranslation::class, ['code', 'regarding', 'description', 'projectnumber', 'docPath', 'projectmanager', 'type', 'active', 'modifiedDateTime', 'abbreviation', 'designation'], ['project']],
     'absences' => [GetAbsencesTranslation::class, ['user', 'typelink', 'entryDate', 'endDate', 'minutesAbsent', 'active', 'modifiedDateTime', 'abbreviation', 'code', 'members'], ['absence', 'user', 'group']],
     'absence types' => [GetAbsenceTypesTranslation::class, ['code', 'description', 'active', 'kind', 'priority', 'remarks', 'creationDateTime', 'modifiedDateTime'], ['absencetype']],

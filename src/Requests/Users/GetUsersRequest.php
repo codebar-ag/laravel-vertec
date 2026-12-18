@@ -46,6 +46,6 @@ class GetUsersRequest extends QueryRequest
     /** @return array<int, string> */
     protected function members(): array
     {
-        return ['name', 'abbreviation'];
+        return ['name', 'abbreviation', 'correspondenceEmail'];
     }
 }
