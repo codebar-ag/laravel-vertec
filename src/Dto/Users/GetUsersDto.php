@@ -14,6 +14,7 @@ class GetUsersDto implements Filter
      */
     public function __construct(
         public readonly ?bool $active = null,
+        public readonly ?string $groupId = null,
         public readonly array $customFields = [],
         public readonly array $whereCustomFields = [],
         public readonly ?int $limit = null,

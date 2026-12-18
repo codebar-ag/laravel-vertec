@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use CodebarAg\Vertec\Dto\Users\GetUsersDto;
+use CodebarAg\Vertec\Exceptions\InvalidFilterException;
 use CodebarAg\Vertec\Requests\Users\GetUsersRequest;
 use CodebarAg\Vertec\Tests\Support\VertecFixture;
 use CodebarAg\Vertec\VertecConnector;
@@ -56,6 +57,9 @@ it('filters the users', function (GetUsersDto $filter, string $ocl) {
     'active' => [fn () => new GetUsersDto(active: true), 'user->select((active))'],
     'inactive' => [fn () => new GetUsersDto(active: false), 'user->select((not active))'],
     'custom field' => [fn () => new GetUsersDto(active: true, whereCustomFields: ['User_Category' => 'Text']), "user->select((active) and ((customFieldAsString('User_Category') = 'Text')))"],
+    'group' => [fn () => new GetUsersDto(groupId: '1004'), 'usergroup->select(objid = 1004).users->select((oclIsKindOf(User)))'],
+    'group and active' => [fn () => new GetUsersDto(active: true, groupId: '1004'), 'usergroup->select(objid = 1004).users->select((oclIsKindOf(User)))->select((active))'],
+    'group, custom field and limit' => [fn () => new GetUsersDto(groupId: '1004', whereCustomFields: ['User_Category' => 'Text'], limit: 50), "usergroup->select(objid = 1004).users->select((oclIsKindOf(User)))->select(((customFieldAsString('User_Category') = 'Text')))->orderby(objid)->subSequence(1, 50)"],
     'limit and offset' => [fn () => new GetUsersDto(limit: 50, offset: 50), 'user->orderby(objid)->subSequence(51, 100)'],
 ]);
 
@@ -83,3 +87,21 @@ it('asks in German when the language is German', function () {
         .'</Query></Body></Envelope>'
     );
 });
+
+it('asks for the users of a group in German when the language is German', function () {
+    // Arrange
+    config()->set('vertec.language', 'de');
+
+    // Act & Assert
+    expect((string) (new GetUsersRequest(new GetUsersDto(active: true, groupId: '1004')))->body())->toBe(
+        '<Envelope><Body><Query>'
+        .'<Selection><ocl>benutzergruppe-&gt;select(objid = 1004).benutzer-&gt;select((oclIsKindOf(Projektbearbeiter)))-&gt;select((aktiv))</ocl></Selection>'
+        .'<Resultdef><member>name</member><member>kuerzel</member></Resultdef>'
+        .'</Query></Body></Envelope>'
+    );
+});
+
+it('rejects the id of a group that would change the query', function () {
+    // Act & Assert
+    (new GetUsersRequest(new GetUsersDto(groupId: '1004 or true')))->body();
+})->throws(InvalidFilterException::class);

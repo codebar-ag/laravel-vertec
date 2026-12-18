@@ -233,6 +233,7 @@ $response = Vertec::getAbsences(new GetAbsencesDto(
     typeCode: 'VAC',                     // code of the absence type
     active: true,                        // true: only active, false: only inactive
     hasUser: true,                       // true: only absences of a user, false: only those of a group or of no one
+    userGroupId: '1004',                 // absences of the members of this user group and of the group itself
     typeIds: ['1002', '1003'],           // absences of one of these absence types (Vertec object ids)
     typeCodes: ['VAC', 'COMP'],          // absences of one of these absence types (codes)
 ));
@@ -246,8 +247,11 @@ $response = Vertec::getProjects(new GetProjectsDto(
 
 $response = Vertec::getUsers(new GetUsersDto(
     active: true,                        // true: only active, false: only inactive
+    groupId: '1004',                     // only the members of this user group (Vertec object id)
 ));
 ```
+
+`groupId` of `GetUsersDto` and `userGroupId` of `GetAbsencesDto` take the object id of a user group. `groupId` returns the users that are members of the group. `userGroupId` returns the absences of these members and the absences of the group itself, for example its public holidays, so that you get everything that counts for a member. Both ask Vertec from the group to its members, so the API user needs no read access to the groups of a user. A group that does not exist gives an empty result.
 
 `from` and `to` take any `DateTimeInterface` (Carbon included); only the day is used. An absence matches when it overlaps the period, so an absence from 28 November to 3 December is found with `from` 1 December. `startsFrom` is stricter: it only selects absences whose first day is that day or later, so the same absence is not found with `startsFrom` 1 December. The day is taken as it is passed, so pass it in the time zone of your Vertec instance when your application runs in another one: `today(config('vertec.timezone'))`.
 

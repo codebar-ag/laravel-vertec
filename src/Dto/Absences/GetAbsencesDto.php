@@ -23,6 +23,7 @@ class GetAbsencesDto implements Filter
         public readonly ?string $typeCode = null,
         public readonly ?bool $active = null,
         public readonly ?bool $hasUser = null,
+        public readonly ?string $userGroupId = null,
         public readonly array $typeIds = [],
         public readonly array $typeCodes = [],
         public readonly array $customFields = [],

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use CodebarAg\Vertec\Exceptions\InvalidFilterException;
 use CodebarAg\Vertec\Support\Ocl;
 
 it('selects all objects of a class without conditions', function () {
@@ -189,3 +190,25 @@ it('rejects a text that cannot be asked for among several', function (array $val
     'an empty text' => [['VAC', '']],
     'a quote in the text' => [['VAC', "x' or 'a' = 'a"]],
 ])->throws(InvalidArgumentException::class);
+
+it('names the members of a group as the objects to select from', function () {
+    // Act & Assert
+    expect(Ocl::membersOf('usergroup', 'users', '1004'))->toBe('usergroup->select(objid = 1004).users')
+        ->and(Ocl::select(Ocl::membersOf('usergroup', 'users', '1004'), [Ocl::isKindOf('User')]))->toBe('usergroup->select(objid = 1004).users->select((oclIsKindOf(User)))');
+});
+
+it('builds the condition for a member that is a group or belongs to it', function () {
+    // Act & Assert
+    expect(Ocl::whereMemberOf('user', 'UserGroup', 'users', '1004'))->toBe('(user.objid = 1004) or (UserGroup.allInstances->select(objid = 1004).users->includes(user))')
+        ->and(Ocl::whereMemberOf('user', 'UserGroup', 'users', null))->toBeNull();
+});
+
+it('rejects the id of a group that is not a number as the objects to select from', function (string $id) {
+    // Act & Assert
+    Ocl::membersOf('usergroup', 'users', $id);
+})->with(['', '1004 or true', '1004).users->union(user'])->throws(InvalidFilterException::class);
+
+it('rejects the id of a group that is not a number as a condition', function (string $id) {
+    // Act & Assert
+    Ocl::whereMemberOf('user', 'UserGroup', 'users', $id);
+})->with(['', '1004 or true', '1004) or (true'])->throws(InvalidFilterException::class);

@@ -5,8 +5,10 @@ declare(strict_types=1);
 use CodebarAg\Vertec\Dto\Absences\AbsenceDto;
 use CodebarAg\Vertec\Dto\Absences\GetAbsencesDto;
 use CodebarAg\Vertec\Dto\AbsenceTypes\GetAbsenceTypesDto;
+use CodebarAg\Vertec\Dto\Users\GetUsersDto;
 use CodebarAg\Vertec\Facades\Vertec;
 use CodebarAg\Vertec\Responses\Absences\AbsenceResponse;
+use CodebarAg\Vertec\Tests\Support\UserGroups;
 
 it('can get absences', function () {
     // Act
@@ -196,4 +198,31 @@ it('has a user, a group or no one for every absence, never both', function () {
     foreach ($absences as $absence) {
         expect($absence->userId !== null && $absence->groupId !== null)->toBeFalse();
     }
+})->group('live');
+
+it('filters absences by the user group: those of its members and those of the group itself', function () {
+    // Arrange
+    $groupIds = UserGroups::ids();
+    $absencesOfAllGroups = 0;
+
+    // Assert
+    expect($groupIds)->not->toBeEmpty();
+
+    foreach ($groupIds as $groupId) {
+        // Arrange
+        $memberIds = collect(Vertec::getUsers(new GetUsersDto(groupId: $groupId))->dto())->pluck('id');
+
+        // Act
+        [$filtered, $expected] = filteredAbsenceIds(
+            new GetAbsencesDto(userGroupId: $groupId),
+            fn ($absence) => $absence->groupId === $groupId || $memberIds->contains($absence->userId),
+        );
+
+        // Assert
+        expect($filtered)->toBe($expected);
+
+        $absencesOfAllGroups += count($filtered);
+    }
+
+    expect($absencesOfAllGroups)->toBeGreaterThan(0);
 })->group('live');
