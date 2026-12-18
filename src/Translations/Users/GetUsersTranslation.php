@@ -26,6 +26,10 @@ final class GetUsersTranslation extends Translation
                 Language::English => 'active',
                 Language::German => 'aktiv',
             },
+            'members' => match ($language) {
+                Language::English => 'users',
+                Language::German => 'benutzer',
+            },
             default => throw UnknownKeyWordException::forMember(self::class, $key),
         };
     }
@@ -36,6 +40,10 @@ final class GetUsersTranslation extends Translation
             'user' => match ($language) {
                 Language::English => 'User',
                 Language::German => 'Projektbearbeiter',
+            },
+            'group' => match ($language) {
+                Language::English => 'UserGroup',
+                Language::German => 'BenutzerGruppe',
             },
             default => throw UnknownKeyWordException::forClass(self::class, $key),
         };

@@ -152,7 +152,29 @@ final class Ocl
 
     public static function whereKindOf(string $member, string $class, ?bool $state): ?string
     {
-        return self::whereFlag(sprintf('%s.oclIsKindOf(%s)', $member, $class), $state);
+        return self::whereFlag($member.'.'.self::isKindOf($class), $state);
+    }
+
+    public static function isKindOf(string $class): string
+    {
+        return sprintf('oclIsKindOf(%s)', $class);
+    }
+
+    public static function membersOf(string $groups, string $members, string $id): string
+    {
+        return sprintf('%s->select(objid = %s).%s', $groups, self::id($id), $members);
+    }
+
+    public static function whereMemberOf(string $member, string $groupClass, string $members, ?string $id): ?string
+    {
+        if ($id === null) {
+            return null;
+        }
+
+        $isTheGroupItself = self::whereId($member.'.objid', $id);
+        $isMemberOfTheGroup = sprintf('%s->includes(%s)', self::membersOf($groupClass.'.allInstances', $members, $id), $member);
+
+        return self::anyOf($isTheGroupItself, $isMemberOfTheGroup);
     }
 
     /** @param  array<array-key, mixed>  $values */

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use CodebarAg\Vertec\Dto\Absences\GetAbsencesDto;
+use CodebarAg\Vertec\Exceptions\InvalidFilterException;
 use CodebarAg\Vertec\Requests\Absences\GetAbsencesRequest;
 use CodebarAg\Vertec\Tests\Support\VertecFixture;
 use CodebarAg\Vertec\VertecConnector;
@@ -69,6 +70,8 @@ it('filters the absences', function (GetAbsencesDto $filter, string $ocl) {
     'user and active' => [fn () => new GetAbsencesDto(userId: '1001', active: true), 'absence->select((user.objid = 1001) and (active))'],
     'of a user' => [fn () => new GetAbsencesDto(hasUser: true), 'absence->select((user.oclIsKindOf(User)))'],
     'not of a user' => [fn () => new GetAbsencesDto(hasUser: false), 'absence->select((not user.oclIsKindOf(User)))'],
+    'user group' => [fn () => new GetAbsencesDto(userGroupId: '1004'), 'absence->select(((user.objid = 1004) or (UserGroup.allInstances->select(objid = 1004).users->includes(user))))'],
+    'user group and active' => [fn () => new GetAbsencesDto(active: true, userGroupId: '1004'), 'absence->select((active) and ((user.objid = 1004) or (UserGroup.allInstances->select(objid = 1004).users->includes(user))))'],
     'one of several types' => [fn () => new GetAbsencesDto(active: true, typeIds: ['1002', '1003', '1002']), 'absence->select((active) and ((typelink.objid = 1002) or (typelink.objid = 1003)))'],
     'one of several type codes' => [fn () => new GetAbsencesDto(active: true, typeCodes: ['VAC', 'COMP', 'VAC']), "absence->select((active) and ((typelink.code = 'VAC') or (typelink.code = 'COMP')))"],
     'custom field without a value' => [fn () => new GetAbsencesDto(whereCustomFields: ['Abs_Note' => null]), "absence->select(((customFieldAsString('Abs_Note') = '')))"],
@@ -133,3 +136,21 @@ it('rejects a type code that would change the query', function (string $code) {
     'single quote' => ["VAC' or true or '"],
     'empty' => [''],
 ])->throws(InvalidArgumentException::class);
+
+it('asks for the absences of a user group in German when the language is German', function () {
+    // Arrange
+    config()->set('vertec.language', 'de');
+
+    // Act & Assert
+    expect((string) (new GetAbsencesRequest(new GetAbsencesDto(userGroupId: '1004')))->body())->toContain(
+        '<Selection><ocl>'.htmlspecialchars(
+            'abwesenheit->select(((bearbeiter.objid = 1004) or (BenutzerGruppe.allInstances->select(objid = 1004).benutzer->includes(bearbeiter))))',
+            ENT_XML1 | ENT_QUOTES
+        ).'</ocl></Selection>'
+    );
+});
+
+it('rejects the id of a user group that would change the query', function () {
+    // Act & Assert
+    (new GetAbsencesRequest(new GetAbsencesDto(userGroupId: '1004 or true')))->body();
+})->throws(InvalidFilterException::class);

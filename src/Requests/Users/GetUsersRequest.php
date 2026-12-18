@@ -26,10 +26,21 @@ class GetUsersRequest extends QueryRequest
 
     protected function ocl(): string
     {
-        return Ocl::select($this->objects('user'), [
+        return Ocl::select($this->users(), [
             Ocl::whereFlag($this->key('active'), $this->filter->active),
             Ocl::whereCustomFields($this->filter->whereCustomFields),
         ]);
+    }
+
+    private function users(): string
+    {
+        if ($this->filter->groupId === null) {
+            return $this->objects('user');
+        }
+
+        $members = Ocl::membersOf($this->objects('group'), $this->key('members'), $this->filter->groupId);
+
+        return Ocl::select($members, [Ocl::isKindOf($this->class('user'))]);
     }
 
     /** @return array<int, string> */
